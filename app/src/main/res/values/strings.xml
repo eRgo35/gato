@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Gato</string>
+    <string name="default_name" translatable="false">Miso</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="poke">Poke %1$s</string>
+    <string name="red_dot">Red dot</string>
+
+    <string name="act_pet">PET</string>
+    <string name="act_feed">FEED</string>
+    <string name="act_play">PLAY</string>
+    <string name="act_nap">NAP</string>
+    <string name="act_wake">WAKE</string>
+    <string name="act_hide">HIDE</string>
+
+    <string name="say_idle">mrrp?</string>
+    <string name="say_pet">prrrrr</string>
+    <string name="say_eat">nom nom</string>
+    <string name="say_play">GOT IT!</string>
+    <string name="say_sleep">zzz…</string>
+    <string name="say_surprise">!?</string>
+
+    <string name="hint_idle">Stroke her to pet. Tap to say hi.</string>
+    <string name="hint_walk">She is stretching her legs.</string>
+    <string name="hint_pet">Keep stroking: she purrs and your phone purrs too.</string>
+    <string name="hint_eat">Fish today. She eats for a few seconds.</string>
+    <string name="hint_play">Drag the red dot and she chases it.</string>
+    <string name="hint_sleep">Napping. Tap WAKE or poke her.</string>
+    <string name="hint_surprise">Boop!</string>
+
+    <string name="meet">Meet your new buddy</string>
+    <string name="meet_sub">Give her a name. You can change it later.</string>
+    <string name="name_label">NAME</string>
+    <string name="roam">Let her roam</string>
+    <string name="roam_onboarding">She walks over your other apps and naps on the dock. Android asks you to allow “Display over other apps”.</string>
+    <string name="lets_go">LET’S GO</string>
+
+    <string name="settings_title">SETTINGS</string>
+    <string name="coat_label">COAT</string>
+    <string name="coat_ginger">Ginger</string>
+    <string name="coat_snow">Snow</string>
+    <string name="coat_coal">Coal</string>
+    <string name="roam_settings">Walks over your other apps. Shows a small “%1$s is roaming” notification while out.</string>
+    <string name="purr">Purr vibration</string>
+    <string name="purr_sub">Your phone purrs softly while you pet her.</string>
+    <string name="language">Language</string>
+    <string name="language_sub">Follows your phone: English or Polski.</string>
+    <string name="footer">Gato 1.0 · works offline, nothing leaves your phone</string>
+
+    <string name="roam_channel">Roaming</string>
+    <string name="roaming">%1$s is roaming</string>
+    <string name="roaming_sub">Tap to open Gato</string>
+    <string name="open_gato">Open Gato</string>
+</resources>

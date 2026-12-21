@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Ustawienia</string>
+    <string name="back">Wstecz</string>
+    <string name="poke">Szturchnij: %1$s</string>
+    <string name="red_dot">Czerwona kropka</string>
+
+    <string name="act_pet">GŁASKAJ</string>
+    <string name="act_feed">KARM</string>
+    <string name="act_play">BAW SIĘ</string>
+    <string name="act_nap">DRZEMKA</string>
+    <string name="act_wake">POBUDKA</string>
+    <string name="act_hide">SCHOWAJ</string>
+
+    <string name="say_idle">mrrp?</string>
+    <string name="say_pet">mrrrrr</string>
+    <string name="say_eat">mniam</string>
+    <string name="say_play">MAM CIĘ!</string>
+    <string name="say_sleep">zzz…</string>
+    <string name="say_surprise">!?</string>
+
+    <string name="hint_idle">Pogłaszcz ją palcem. Stuknij, żeby się przywitać.</string>
+    <string name="hint_walk">Rozprostowuje łapki.</string>
+    <string name="hint_pet">Głaszcz dalej: ona mruczy, a telefon razem z nią.</string>
+    <string name="hint_eat">Dziś rybka. Je przez kilka sekund.</string>
+    <string name="hint_play">Przesuwaj czerwoną kropkę, a ona ją goni.</string>
+    <string name="hint_sleep">Drzemie. Stuknij POBUDKA albo ją szturchnij.</string>
+    <string name="hint_surprise">Bup!</string>
+
+    <string name="meet">Poznaj nową przyjaciółkę</string>
+    <string name="meet_sub">Nadaj jej imię. Możesz je później zmienić.</string>
+    <string name="name_label">IMIĘ</string>
+    <string name="roam">Niech spaceruje</string>
+    <string name="roam_onboarding">Chodzi po innych aplikacjach i drzemie przy doku. Android poprosi o zgodę na „Wyświetlanie nad innymi aplikacjami”.</string>
+    <string name="lets_go">JAZDA!</string>
+
+    <string name="settings_title">USTAWIENIA</string>
+    <string name="coat_label">FUTERKO</string>
+    <string name="coat_ginger">Rude</string>
+    <string name="coat_snow">Białe</string>
+    <string name="coat_coal">Czarne</string>
+    <string name="roam_settings">Chodzi po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „%1$s spaceruje”.</string>
+    <string name="purr">Wibracje mruczenia</string>
+    <string name="purr_sub">Telefon cicho mruczy, gdy ją głaszczesz.</string>
+    <string name="language">Język</string>
+    <string name="language_sub">Taki jak w telefonie: English albo Polski.</string>
+    <string name="footer">Gato 1.0 · działa offline, nic nie opuszcza telefonu</string>
+
+    <string name="roam_channel">Spacery</string>
+    <string name="roaming">%1$s spaceruje</string>
+    <string name="roaming_sub">Stuknij, aby otworzyć Gato</string>
+    <string name="open_gato">Otwórz Gato</string>
+</resources>
