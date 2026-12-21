@@ -52,11 +52,13 @@ Your friend opens the opt-in link on their phone, taps "Become a tester", then i
 
 **App access:** All functionality is available without special access.
 
+**Advertising ID:** Does your app use advertising ID? **No.** The release manifest has no `com.google.android.gms.permission.AD_ID` and no ads or analytics library.
+
 **Data safety:** Does your app collect or share any of the required user data types? **No.** Gato has no internet permission; the cat's name, look and settings stay on the phone.
 
 **Content rating (IARC questionnaire):** Pick the non-game category that fits best ("All other app types" or Entertainment, whichever the form offers). No violence, sexuality, language, controlled substances, gambling or user interaction. Users cannot talk to each other, share location or buy digital goods.
 
-**Target audience:** 13 and over. A younger age group brings in the Families policy. "Could your store listing unintentionally appeal to children?" **Yes**: a cartoon pixel cat is Google's own example of that. If review rejects it or asks to change the audience, add 9–12; Gato already meets the Families rules (no ads, no SDKs, no data, no internet).
+**Target audience:** 13 and over. A younger age group brings in the Families policy. The form has no "appeals to children" question; Google judges that from the store graphics at review, and a cartoon pixel cat is its own example of art that appeals to children. If review rejects it or asks to change the audience, add 9–12; Gato already meets the Families rules (no ads, no SDKs, no data, no internet).
 
 **Foreground service (Android 14+), type `specialUse`:**
 > Gato is a virtual pet cat. When the user turns on "Let her roam" in Gato's settings, the cat walks along the bottom of the screen over other apps until the user hides her or turns roaming off. The foreground service draws the cat in an overlay window and moves her; it must keep running while Gato is in the background, because that is the whole feature. The notification shows that the cat is out and has Hide and Stop buttons. Roaming is off by default, and nothing runs in the background until the user turns it on.
