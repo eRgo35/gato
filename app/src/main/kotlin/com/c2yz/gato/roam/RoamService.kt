@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.view.doOnLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -230,21 +231,25 @@ class RoamService : Service() {
     @SuppressLint("ClickableViewAccessibility")
     private fun openCard() {
         roam = roam.copy(menu = true)
-        val widthPx = resources.displayMetrics.widthPixels
+        val m = resources.displayMetrics
         val cardW = dp(CARD_W)
+        // In the lower half the card opens above her; near the top there is no room, so below her.
+        val above = catParams.y + dp(CAT_H) / 2 < m.heightPixels / 2
         val params = overlayParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
         ).apply {
             // The window has a clear margin round the card, for its pop: the card itself lands where it did.
-            x = (catParams.x + dp(CAT_W) / 2 - cardW / 2).coerceIn(0, (widthPx - cardW).coerceAtLeast(0)) - dp(CARD_POP)
-            y = catParams.y + dp(CAT_H) + dp(4) - dp(CARD_POP)
+            x = (catParams.x + dp(CAT_W) / 2 - cardW / 2).coerceIn(0, (m.widthPixels - cardW).coerceAtLeast(0)) - dp(CARD_POP)
+            // Below her it needs its own height, known once laid out: until then the pop keeps it unseen.
+            y = if (above) catParams.y + dp(CAT_H) + dp(4) - dp(CARD_POP) else catParams.y
         }
         val v = ComposeView(this).apply {
             owner.attach(this)
             setContent {
                 RoamCard(
                     name = settings.displayName(getString(R.string.default_name)),
+                    above = above,
                     onAct = ::act,
                     onHide = { closeCard(); stopSelf() },
                     onOpen = {
@@ -258,6 +263,10 @@ class RoamService : Service() {
             }
         }
         wm.addView(v, params)
+        if (!above) v.doOnLayout {
+            params.y = catParams.y - dp(4) + dp(CARD_POP) - it.height
+            wm.updateViewLayout(it, params)
+        }
         cardView = v
     }
 
@@ -284,9 +293,9 @@ class RoamService : Service() {
     }
 }
 
-/** The card that opens when you tap the roaming cat. It pops out of her, top first. */
+/** The card that opens when you tap the roaming cat. It pops out of her: [above] her, it grows upwards. */
 @Composable
-fun RoamCard(name: String, onAct: (Pose, Int) -> Unit, onHide: () -> Unit, onOpen: () -> Unit) {
+fun RoamCard(name: String, above: Boolean, onAct: (Pose, Int) -> Unit, onHide: () -> Unit, onOpen: () -> Unit) {
     val grow = remember { Animatable(0.6f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 550f)) }
     Sticker(
@@ -295,7 +304,7 @@ fun RoamCard(name: String, onAct: (Pose, Int) -> Unit, onHide: () -> Unit, onOpe
             .graphicsLayer {
                 scaleX = grow.value; scaleY = grow.value
                 alpha = ((grow.value - 0.6f) * 4f).coerceIn(0f, 1f)
-                transformOrigin = TransformOrigin(0.5f, 0f)
+                transformOrigin = TransformOrigin(0.5f, if (above) 1f else 0f)
             }
             .width(CARD_W.dp),
     ) {

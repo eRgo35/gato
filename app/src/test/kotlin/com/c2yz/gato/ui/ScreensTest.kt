@@ -56,7 +56,7 @@ class ScreensTest {
 
     @Test fun settings() = shot("settings") { SettingsScreen(named, {}, {}, {}) }
 
-    @Test fun roamCard() = shot("roam_card") { RoamCard("Miso", { _, _ -> }, {}, {}) }
+    @Test fun roamCard() = shot("roam_card") { RoamCard("Miso", above = true, { _, _ -> }, {}, {}) }
 
     @Test @Config(qualifiers = "pl-w320dp-h640dp-xhdpi")
     fun homeSmallPolish() = shot("home_small_pl") { HomeScreen(named, {}) }
