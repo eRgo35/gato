@@ -5,7 +5,10 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.c2yz.gato.Prefs
 import com.c2yz.gato.Settings
+import android.app.Notification
+import android.content.Intent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +35,31 @@ class RoamServiceTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         RoamService.appVisible = false
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        controller.destroy()
+    }
+
+    @Test fun notificationHidesBringsBackAndStops() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        Prefs.save(app, Settings(name = "Miso", roam = true, onboarded = true))
+        RoamService.appVisible = false
+        val controller = Robolectric.buildService(RoamService::class.java).create().startCommand(0, 1)
+        val service = controller.get()
+        fun title() = shadowOf(service).lastForegroundNotification.extras.getString(Notification.EXTRA_TITLE)
+        fun actions() = shadowOf(service).lastForegroundNotification.actions.map { it.title.toString() }
+        assertEquals("Miso is roaming", title())
+        assertEquals(listOf("Hide", "Stop"), actions())
+
+        service.onStartCommand(Intent(RoamService.ACTION_HIDE), 0, 2)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        assertEquals("Miso is hiding", title())
+        assertEquals(listOf("Bring her back", "Stop"), actions())
+
+        service.onStartCommand(Intent(RoamService.ACTION_SHOW), 0, 3)
+        assertEquals("Miso is roaming", title())
+
+        service.onStartCommand(Intent(RoamService.ACTION_STOP), 0, 4)
+        assertFalse(Prefs.load(app).roam)
+        assertTrue(shadowOf(service).isStoppedBySelf)
         controller.destroy()
     }
 }

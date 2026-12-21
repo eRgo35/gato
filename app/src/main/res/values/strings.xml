@@ -37,19 +37,186 @@
     <string name="lets_go">LET’S GO</string>
 
     <string name="settings_title">SETTINGS</string>
-    <string name="coat_label">COAT</string>
-    <string name="coat_ginger">Ginger</string>
-    <string name="coat_snow">Snow</string>
-    <string name="coat_coal">Coal</string>
     <string name="roam_settings">Walks over your other apps. Shows a small “%1$s is roaming” notification while out.</string>
     <string name="purr">Purr vibration</string>
     <string name="purr_sub">Your phone purrs softly while you pet her.</string>
     <string name="language">Language</string>
     <string name="language_sub">Follows your phone: English or Polski.</string>
-    <string name="footer">Gato 1.0 · works offline, nothing leaves your phone</string>
+    <string name="footer">Gato 1.1 · works offline, nothing leaves your phone</string>
 
     <string name="roam_channel">Roaming</string>
     <string name="roaming">%1$s is roaming</string>
     <string name="roaming_sub">Tap to open Gato</string>
     <string name="open_gato">Open Gato</string>
+
+    <string name="say_yawn">*yawn*</string>
+    <string name="hint_nap">Napping. Poke her to wake her.</string>
+    <string name="hint_groom">Washing a paw. Very busy.</string>
+    <string name="hint_pounce">A fly! She pounces at it.</string>
+    <string name="hint_talk">She has a lot to say.</string>
+    <string name="hint_yawn">A big yawn. Sleepy cat.</string>
+    <string name="hint_ask">Begging for cuddles. Stroke her!</string>
+    <string name="maker_new">HERE SHE IS</string>
+    <string name="maker_yours">YOUR CAT</string>
+    <string name="roll">Roll</string>
+    <string name="roll_label">Roll a new random cat</string>
+    <string name="tab_look">Look</string>
+    <string name="tab_nature">Personality</string>
+    <string name="sec_start">START FROM</string>
+    <string name="own_mix">your own mix</string>
+    <string name="dna">%1$s %2$s</string>
+    <string name="dna_like">%1$s · like %2$s</string>
+    <string name="sec_fur">FUR</string>
+    <string name="sec_pattern">PATTERN</string>
+    <string name="sec_body">BODY AND COAT</string>
+    <string name="sec_ears">EARS</string>
+    <string name="sec_tail">TAIL</string>
+    <string name="sec_eyes">EYES</string>
+    <string name="body_coat">%1$s, %2$s</string>
+    <string name="summary">%1$s, %2$s, %3$s, %4$s. A pet purrs for %5$s s.</string>
+    <string name="fav_move">FAVOURITE MOVE</string>
+    <string name="fav_move_sub">she does it twice as often</string>
+    <string name="cap_idle">%1$s is sitting</string>
+    <string name="cap_walk">%1$s is strolling</string>
+    <string name="cap_yawn">%1$s is yawning</string>
+    <string name="cap_sleep">%1$s is napping</string>
+    <string name="cap_pounce">%1$s is pouncing at a fly</string>
+    <string name="cap_talk">%1$s is chatting</string>
+    <string name="cap_ask">%1$s is begging</string>
+    <string name="cap_groom">%1$s is washing a paw</string>
+    <string name="cap_new">%1$s is brand new!</string>
+    <string name="hiding">%1$s is hiding</string>
+    <string name="hiding_sub">She’ll stay out of the way until you bring her back.</string>
+    <string name="notif_hide">Hide</string>
+    <string name="notif_stop">Stop</string>
+    <string name="notif_back">Bring her back</string>
+    <string name="hide_target">Hide</string>
+    <string name="hide_let_go">Let go to hide</string>
+    <string-array name="presets">
+        <item>Ginger</item>
+        <item>Snow</item>
+        <item>Coal</item>
+        <item>Tux</item>
+        <item>Patch</item>
+        <item>Mochi</item>
+        <item>Fluff</item>
+        <item>Bun</item>
+    </string-array>
+    <string-array name="gene_fur">
+        <item>Ginger</item>
+        <item>Cream</item>
+        <item>Caramel</item>
+        <item>Snow</item>
+        <item>Smoke</item>
+        <item>Cocoa</item>
+        <item>Coal</item>
+    </string-array>
+    <string-array name="gene_pattern">
+        <item>Solid</item>
+        <item>Stripe</item>
+        <item>Tabby</item>
+        <item>Tuxedo</item>
+        <item>Calico</item>
+        <item>Points</item>
+        <item>Ear spot</item>
+        <item>Bib</item>
+    </string-array>
+    <string-array name="gene_body">
+        <item>Slim</item>
+        <item>Round</item>
+    </string-array>
+    <string-array name="gene_coat">
+        <item>Short hair</item>
+        <item>Long hair</item>
+    </string-array>
+    <string-array name="gene_ears">
+        <item>Pointy</item>
+        <item>Tall</item>
+        <item>Small</item>
+        <item>Tufted</item>
+    </string-array>
+    <string-array name="gene_tail">
+        <item>Long</item>
+        <item>Bushy</item>
+        <item>Bobtail</item>
+    </string-array>
+    <string-array name="gene_eyes">
+        <item>Ink</item>
+        <item>Gold</item>
+        <item>Green</item>
+        <item>Blue</item>
+    </string-array>
+    <string-array name="gene_move">
+        <item>Pounce</item>
+        <item>Groom</item>
+        <item>Chat</item>
+        <item>Yawn</item>
+        <item>Beg</item>
+    </string-array>
+    <string-array name="trait_names">
+        <item>Energy</item>
+        <item>Playful</item>
+        <item>Chatty</item>
+        <item>Cuddly</item>
+    </string-array>
+    <string-array name="trait_lo">
+        <item>Sleepy</item>
+        <item>Lazy</item>
+        <item>Quiet</item>
+        <item>Aloof</item>
+    </string-array>
+    <string-array name="trait_hi">
+        <item>Hyper</item>
+        <item>Hunter</item>
+        <item>Talker</item>
+        <item>Lap cat</item>
+    </string-array>
+    <string-array name="trait_effect">
+        <item>naps, yawns, walks</item>
+        <item>pounces, chases</item>
+        <item>mrrows</item>
+        <item>purr, hearts, begging</item>
+    </string-array>
+    <string-array name="words_energy">
+        <item>Naps often</item>
+        <item>Easy-going</item>
+        <item>Always on the move</item>
+    </string-array>
+    <string-array name="words_play">
+        <item>rarely hunts</item>
+        <item>plays now and then</item>
+        <item>pounces at everything</item>
+    </string-array>
+    <string-array name="words_chat">
+        <item>quiet</item>
+        <item>mrrows sometimes</item>
+        <item>talks all day</item>
+    </string-array>
+    <string-array name="words_cuddle">
+        <item>independent</item>
+        <item>likes a fuss</item>
+        <item>begs for cuddles, purrs long</item>
+    </string-array>
+    <string-array name="cat_names">
+        <item>Miso</item>
+        <item>Mochi</item>
+        <item>Biscuit</item>
+        <item>Pumpkin</item>
+        <item>Pepper</item>
+        <item>Luna</item>
+        <item>Nori</item>
+        <item>Olive</item>
+        <item>Tofu</item>
+        <item>Ziggy</item>
+        <item>Pixel</item>
+        <item>Maple</item>
+        <item>Peanut</item>
+        <item>Sushi</item>
+        <item>Cleo</item>
+        <item>Noodle</item>
+        <item>Bean</item>
+        <item>Clover</item>
+        <item>Juniper</item>
+        <item>Pickles</item>
+    </string-array>
 </resources>

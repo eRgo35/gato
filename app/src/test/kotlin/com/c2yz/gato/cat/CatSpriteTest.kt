@@ -21,8 +21,8 @@ class CatSpriteTest {
     fun matchesTheDesignFrameForFrame() {
         assertTrue(golden.size > 100)
         for ((key, want) in golden) {
-            val (pose, coat, t) = key.split("/")
-            val got = build(Pose.valueOf(pose.uppercase()), t.toInt(), Coat.of(coat))
+            val (pose, genes, t) = key.split("/")
+            val got = build(Pose.valueOf(pose.uppercase()), t.toInt(), resolve(Genes.decode(genes)))
                 .joinToString(";") { "${it.x},${it.y},${it.w},${it.h},${css(it.color)}" }
             assertEquals(key, want, got)
         }
@@ -30,14 +30,22 @@ class CatSpriteTest {
 
     @Test
     fun toyDotCanBeLeftOut() {
-        val withDot = build(Pose.PLAY, 0, Coat.GINGER)
-        val without = build(Pose.PLAY, 0, Coat.GINGER, toyDot = false)
+        val withDot = build(Pose.PLAY, 0, resolve(Genes()))
+        val without = build(Pose.PLAY, 0, resolve(Genes()), toyDot = false)
         assertEquals(withDot.size - 2, without.size)
     }
 
     @Test
-    fun unknownCoatFallsBackToGinger() {
-        assertEquals(Coat.GINGER, Coat.of("tabby"))
-        assertEquals(Coat.COAL, Coat.of("coal"))
+    fun genesRoundTripAndUnknownPartsFallBack() {
+        for (p in PRESETS) assertEquals(p.genes, Genes.decode(p.genes.encode()))
+        assertEquals(Genes(fur = "coal", pattern = "solid"), Genes.decode("coal.zebra"))
+        assertEquals(Genes(fur = "ginger", pattern = "solid"), Genes.decode(""))
+    }
+
+    @Test
+    fun everyPoseDrawsForEveryGene() {
+        for (k in Genes.KEYS) for (v in Genes.OPTIONS.getValue(k)) for (pose in Pose.entries) for (t in 0 until 24) {
+            assertTrue(build(pose, t, resolve(Genes().with(k, v))).isNotEmpty())
+        }
     }
 }

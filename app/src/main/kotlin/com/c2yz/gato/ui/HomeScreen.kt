@@ -105,12 +105,12 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
         // How far she walks from the centre: her tail (2 cells in from the sprite's edge) stays on screen.
         val reach = ((maxWidth - catW) / 2 + px * 2).value.toInt().coerceAtLeast(0) / 10 * 10
 
-        LaunchedEffect(lifecycle, reach, still) {
+        LaunchedEffect(lifecycle, reach, still, settings.nature, settings.genes.move) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val random = Random.Default
                 while (true) {
                     delay(TICK_MS)
-                    home = home.step(random, reach, wander = !still)
+                    home = home.step(random, reach, wander = !still, nature = settings.nature, signature = settings.genes.move)
                 }
             }
         }
@@ -156,7 +156,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
                     ActionButton(
                         icon, stringResource(label), actColor(act), on = home.act == act && !home.night,
                         modifier = Modifier.weight(1f),
-                    ) { home = home.press(act) }
+                    ) { home = home.press(act, settings.nature.petTicks) }
                 }
                 ActionButton(
                     if (home.night) Icons.sun else Icons.moon,
@@ -228,12 +228,12 @@ private fun CatStage(
                 .pointerInput(Unit) { detectTapGestures { poke() } }
                 .pointerInput(Unit) { detectDragGestures { change, _ -> change.consume(); stroke() } },
         ) {
-            PixelCat(pose, home.frame, settings.coat, px, left = home.walking && home.left, toyDot = false)
+            PixelCat(pose, home.frame, settings.genes, px, left = home.walking && home.left, toyDot = false)
         }
 
         // Walking she says nothing; asleep the sprite draws its own Zs. Drawn over the cat.
         // The bubble pops out from its tail, and pops again when she says something new.
-        val say = if (pose != Pose.WALK && pose != Pose.SLEEP) sayFor(pose) else null
+        val say = sayFor(pose)
         AnimatedContent(
             say,
             transitionSpec = {
@@ -246,14 +246,14 @@ private fun CatStage(
                 x = (catLeft + catW * 0.53f).coerceAtMost(maxWidth - 150.dp),
                 // The sprite's top rows are empty headroom: the tail lands by her ear.
                 // Playing she jumps up to 6 rows, so the bubble goes up with her.
-                y = catTop + px * (if (pose == Pose.PLAY) 3 else 9) - 66.dp,
+                y = catTop + px * (if (pose == Pose.PLAY || pose == Pose.POUNCE) 3 else 9) - 66.dp,
             ),
             label = "bubble",
         ) { res -> if (res != null) SpeechBubble(stringResource(res)) }
 
         // A new hint bounces up in as the old one drops away.
         AnimatedContent(
-            hintFor(pose),
+            hintFor(pose, home.night),
             transitionSpec = {
                 (slideInVertically(pop()) { it / 2 } + fadeIn(tween(150))) togetherWith
                     (slideOutVertically(tween(120)) { -it / 3 } + fadeOut(tween(120)))
@@ -321,22 +321,30 @@ private fun CatStage(
     }
 }
 
+// Walking she says nothing; chatting draws its notes, begging its hearts.
 private fun sayFor(p: Pose) = when (p) {
+    Pose.IDLE, Pose.DRAG -> R.string.say_idle
     Pose.PET -> R.string.say_pet
     Pose.EAT -> R.string.say_eat
-    Pose.PLAY -> R.string.say_play
-    Pose.SLEEP -> R.string.say_sleep
+    Pose.PLAY, Pose.POUNCE -> R.string.say_play
     Pose.SURPRISE -> R.string.say_surprise
-    else -> R.string.say_idle
+    Pose.SLEEP -> R.string.say_sleep
+    Pose.YAWN -> R.string.say_yawn
+    Pose.WALK, Pose.GROOM, Pose.TALK, Pose.ASK -> null
 }
 
-private fun hintFor(p: Pose) = when (p) {
+private fun hintFor(p: Pose, night: Boolean) = when (p) {
     Pose.WALK -> R.string.hint_walk
     Pose.PET -> R.string.hint_pet
     Pose.EAT -> R.string.hint_eat
     Pose.PLAY -> R.string.hint_play
-    Pose.SLEEP -> R.string.hint_sleep
+    Pose.SLEEP -> if (night) R.string.hint_sleep else R.string.hint_nap
     Pose.SURPRISE -> R.string.hint_surprise
+    Pose.GROOM -> R.string.hint_groom
+    Pose.POUNCE -> R.string.hint_pounce
+    Pose.TALK -> R.string.hint_talk
+    Pose.YAWN -> R.string.hint_yawn
+    Pose.ASK -> R.string.hint_ask
     else -> R.string.hint_idle
 }
 

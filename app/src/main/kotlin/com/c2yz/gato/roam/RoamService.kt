@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.os.Build
@@ -29,11 +30,21 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +76,7 @@ import com.c2yz.gato.Settings
 import com.c2yz.gato.cat.Pose
 import com.c2yz.gato.cat.Roam
 import com.c2yz.gato.cat.TICK_MS
+import com.c2yz.gato.ui.pop
 import com.c2yz.gato.ui.Icons
 import com.c2yz.gato.ui.Ink
 import com.c2yz.gato.ui.LineIcon
@@ -72,6 +84,7 @@ import com.c2yz.gato.ui.PixelCat
 import com.c2yz.gato.ui.Sticker
 import com.c2yz.gato.ui.Type
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -87,6 +100,12 @@ class RoamService : Service() {
     private var roam by mutableStateOf(Roam())
     private var catView: ComposeView? = null
     private var cardView: ComposeView? = null
+    private var targetView: ComposeView? = null
+    /** Hidden from the notification or by dropping her on the ×: she stays away until brought back. */
+    private var hidden = false
+    private var catScale by mutableFloatStateOf(1f)
+    private var dragging by mutableStateOf(false)
+    private var snapped by mutableStateOf(false)
     private lateinit var catParams: WindowManager.LayoutParams
     private var wasVisible = true
     private var cardClosedAt = 0L
@@ -101,14 +120,52 @@ class RoamService : Service() {
         wm = getSystemService(WindowManager::class.java)
         owner.start()
         settings = Prefs.load(this)
+        addTarget()
         addCat()
         handler.post(tick)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         settings = Prefs.load(this)
+        when (intent?.action) {
+            ACTION_STOP -> {
+                Prefs.save(this, settings.copy(roam = false))
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            ACTION_HIDE -> setHidden(true)
+            ACTION_SHOW -> setHidden(false)
+        }
         startForeground()
         return START_STICKY
+    }
+
+    private fun setHidden(h: Boolean) {
+        hidden = h
+        closeCard()
+        val v = catView ?: return
+        if (h) {
+            v.visibility = View.GONE
+        } else {
+            // Back where she last sat, not on the ×.
+            catScale = 1f
+            catParams.x = dp(roam.x)
+            catParams.y = dp(settings.roamY)
+            wm.updateViewLayout(v, catParams)
+            v.visibility = if (appVisible) View.GONE else View.VISIBLE
+        }
+    }
+
+    /** Dropped on the ×: a puff, then she is gone until the notification brings her back. */
+    private fun puff() {
+        catScale = 0f
+        handler.postDelayed({
+            if (catScale == 0f) {
+                setHidden(true)
+                startForeground()
+            }
+        }, 260)
     }
 
     override fun onDestroy() {
@@ -116,6 +173,8 @@ class RoamService : Service() {
         closeCard()
         catView?.let { wm.removeView(it) }
         catView = null
+        targetView?.let { wm.removeView(it) }
+        targetView = null
         owner.stop()
         super.onDestroy()
     }
@@ -128,15 +187,25 @@ class RoamService : Service() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
+        val name = settings.displayName(getString(R.string.default_name))
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(getString(R.string.roaming, settings.displayName(getString(R.string.default_name))))
-            .setContentText(getString(R.string.roaming_sub))
+            .setContentTitle(getString(if (hidden) R.string.hiding else R.string.roaming, name))
+            .setContentText(getString(if (hidden) R.string.hiding_sub else R.string.roaming_sub))
             .setContentIntent(open)
             .setOngoing(true)
+            .addAction(action(if (hidden) ACTION_SHOW else ACTION_HIDE, if (hidden) R.string.notif_back else R.string.notif_hide))
+            .addAction(action(ACTION_STOP, R.string.notif_stop))
             .build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(1, n)
+    }
+
+    private fun action(what: String, label: Int): Notification.Action {
+        val pi = PendingIntent.getService(
+            this, what.hashCode(), Intent(this, RoamService::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE,
+        )
+        return Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_launcher_foreground), getString(label), pi).build()
     }
 
     private val tick = object : Runnable {
@@ -148,10 +217,10 @@ class RoamService : Service() {
                 // Coming back out after the app: pick up a new name, coat or purr setting.
                 if (!visible) settings = Prefs.load(this@RoamService)
                 closeCard()
-                catView?.visibility = if (visible) View.GONE else View.VISIBLE
+                catView?.visibility = if (visible || hidden) View.GONE else View.VISIBLE
             }
-            if (visible || !getSystemService(PowerManager::class.java).isInteractive) return
-            roam = roam.step(Random.Default, widthDp() - CAT_W)
+            if (visible || hidden || !getSystemService(PowerManager::class.java).isInteractive) return
+            roam = roam.step(Random.Default, widthDp() - CAT_W, settings.nature, settings.genes.move)
             if (!roam.dragging) place()
         }
     }
@@ -182,7 +251,13 @@ class RoamService : Service() {
         }
         val v = ComposeView(this).apply {
             owner.attach(this)
-            setContent { PixelCat(roam.pose, roam.frame, settings.coat, 3.dp, left = roam.left) }
+            setContent {
+                val scale by animateFloatAsState(catScale, if (catScale == 0f) tween(240) else pop(), label = "cat")
+                PixelCat(
+                    roam.pose, roam.frame, settings.genes, 3.dp, left = roam.left,
+                    modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale; alpha = scale.coerceIn(0f, 1f) },
+                )
+            }
             contentDescription = getString(R.string.poke, settings.displayName(getString(R.string.default_name)))
             visibility = if (appVisible) View.GONE else View.VISIBLE
         }
@@ -201,16 +276,30 @@ class RoamService : Service() {
                         moved = true
                         closeCard()
                         roam = roam.copy(dragging = true)
+                        dragging = true
+                        targetView?.visibility = View.VISIBLE
                     }
                     if (moved) {
                         val m = resources.displayMetrics
-                        catParams.x = (startX + dx.roundToInt()).coerceIn(0, m.widthPixels - dp(CAT_W))
-                        catParams.y = (startY + dy.roundToInt()).coerceIn(0, m.heightPixels - dp(CAT_H))
+                        val x = (startX + dx.roundToInt()).coerceIn(0, m.widthPixels - dp(CAT_W))
+                        val y = (startY + dy.roundToInt()).coerceIn(0, m.heightPixels - dp(CAT_H))
+                        // Close enough to the × and she snaps onto it, shrunk, ready to go.
+                        val tx = m.widthPixels / 2f
+                        val ty = dp(TARGET_UP).toFloat()
+                        snapped = hypot(x + dp(CAT_W) / 2f - tx, y + dp(CAT_H) / 2f - ty) < dp(SNAP)
+                        catScale = if (snapped) 0.62f else 1f
+                        catParams.x = if (snapped) (tx - dp(CAT_W) / 2f).roundToInt() else x
+                        catParams.y = if (snapped) (ty - dp(CAT_H) / 2f).roundToInt() else y
                         wm.updateViewLayout(view, catParams)
                     }
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (moved) {
+                    if (moved) endDrag()
+                    if (moved && snapped) {
+                        snapped = false
+                        roam = roam.copy(dragging = false)
+                        puff()
+                    } else if (moved) {
                         roam = roam.copy(dragging = false, x = (catParams.x / density).toInt()).react(Pose.SURPRISE, 12)
                         settings = settings.copy(roamY = (catParams.y / density).toInt())
                         Prefs.save(this, Prefs.load(this).copy(roamY = settings.roamY))
@@ -220,12 +309,38 @@ class RoamService : Service() {
                         else if (SystemClock.uptimeMillis() - cardClosedAt > 300) openCard()
                     }
                 }
-                MotionEvent.ACTION_CANCEL -> if (moved) roam = roam.copy(dragging = false)
+                MotionEvent.ACTION_CANCEL -> if (moved) {
+                    endDrag()
+                    roam = roam.copy(dragging = false)
+                    if (snapped) { snapped = false; setHidden(false) }
+                }
             }
             true
         }
         wm.addView(v, catParams)
         catView = v
+    }
+
+    private fun endDrag() {
+        dragging = false
+        targetView?.visibility = View.GONE
+    }
+
+    /** The × she can be dropped on to hide. Added before her, so she is drawn on top of it. */
+    private fun addTarget() {
+        val params = overlayParams(
+            dp(TARGET_W), dp(TARGET_H), WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+        ).apply {
+            x = (resources.displayMetrics.widthPixels - dp(TARGET_W)) / 2
+            y = dp(TARGET_UP) - dp(TARGET_H) / 2
+        }
+        val v = ComposeView(this).apply {
+            owner.attach(this)
+            setContent { HideTarget(dragging, snapped) }
+            visibility = View.GONE
+        }
+        wm.addView(v, params)
+        targetView = v
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -251,7 +366,7 @@ class RoamService : Service() {
                     name = settings.displayName(getString(R.string.default_name)),
                     above = above,
                     onAct = ::act,
-                    onHide = { closeCard(); stopSelf() },
+                    onHide = { setHidden(true); startForeground() },
                     onOpen = {
                         closeCard()
                         startActivity(Intent(this@RoamService, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -290,6 +405,14 @@ class RoamService : Service() {
         private const val CHANNEL = "roam"
         private const val CAT_W = 96
         private const val CAT_H = 84
+        private const val TARGET_W = 180
+        private const val TARGET_H = 180
+        /** How far up from the bottom the middle of the × sits, and how near she must come to snap. */
+        private const val TARGET_UP = 120
+        private const val SNAP = 90
+        const val ACTION_HIDE = "com.c2yz.gato.HIDE"
+        const val ACTION_SHOW = "com.c2yz.gato.SHOW"
+        const val ACTION_STOP = "com.c2yz.gato.STOP"
     }
 }
 
@@ -333,6 +456,31 @@ fun RoamCard(name: String, above: Boolean, onAct: (Pose, Int) -> Unit, onHide: (
                 ) { Text(stringResource(R.string.open_gato), style = Type.button) }
             }
         }
+    }
+}
+
+/** The round × she is dropped on to hide. It pops in while she is dragged and swells when she is over it. */
+@Composable
+fun HideTarget(shown: Boolean, snapped: Boolean) {
+    val grow by animateFloatAsState(if (!shown) 0f else if (snapped) 1.25f else 1f, pop(), label = "target")
+    Column(
+        Modifier.fillMaxWidth().graphicsLayer { alpha = grow.coerceIn(0f, 1f) },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.height(52.dp))
+        Box(
+            Modifier.size(76.dp)
+                .graphicsLayer { scaleX = grow; scaleY = grow }
+                .background(if (snapped) Ink.cta else Color.White, CircleShape)
+                .border(3.dp, Ink.ink, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { LineIcon(Icons.close, 30.dp) }
+        Text(
+            stringResource(if (snapped) R.string.hide_let_go else R.string.hide_target),
+            style = Type.button,
+            modifier = Modifier.padding(top = 14.dp).background(Color.White, RoundedCornerShape(10.dp))
+                .border(2.dp, Ink.ink, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp),
+        )
     }
 }
 

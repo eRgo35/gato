@@ -35,19 +35,186 @@
     <string name="lets_go">JAZDA!</string>
 
     <string name="settings_title">USTAWIENIA</string>
-    <string name="coat_label">FUTERKO</string>
-    <string name="coat_ginger">Rude</string>
-    <string name="coat_snow">Białe</string>
-    <string name="coat_coal">Czarne</string>
     <string name="roam_settings">Chodzi po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „%1$s spaceruje”.</string>
     <string name="purr">Wibracje mruczenia</string>
     <string name="purr_sub">Telefon cicho mruczy, gdy ją głaszczesz.</string>
     <string name="language">Język</string>
     <string name="language_sub">Taki jak w telefonie: English albo Polski.</string>
-    <string name="footer">Gato 1.0 · działa offline, nic nie opuszcza telefonu</string>
+    <string name="footer">Gato 1.1 · działa offline, nic nie opuszcza telefonu</string>
 
     <string name="roam_channel">Spacery</string>
     <string name="roaming">%1$s spaceruje</string>
     <string name="roaming_sub">Stuknij, aby otworzyć Gato</string>
     <string name="open_gato">Otwórz Gato</string>
+
+    <string name="say_yawn">*ziew*</string>
+    <string name="hint_nap">Drzemie. Szturchnij ją, żeby wstała.</string>
+    <string name="hint_groom">Myje łapkę. Bardzo zajęta.</string>
+    <string name="hint_pounce">Mucha! Rzuca się na nią.</string>
+    <string name="hint_talk">Ma dużo do powiedzenia.</string>
+    <string name="hint_yawn">Wielkie ziewnięcie. Śpioch.</string>
+    <string name="hint_ask">Prosi o głaskanie. Pogłaszcz ją!</string>
+    <string name="maker_new">OTO ONA</string>
+    <string name="maker_yours">TWÓJ KOT</string>
+    <string name="roll">Losuj</string>
+    <string name="roll_label">Wylosuj nowego kota</string>
+    <string name="tab_look">Wygląd</string>
+    <string name="tab_nature">Charakter</string>
+    <string name="sec_start">NA START</string>
+    <string name="own_mix">twoja mieszanka</string>
+    <string name="dna">%1$s, %2$s</string>
+    <string name="dna_like">%1$s · jak %2$s</string>
+    <string name="sec_fur">FUTRO</string>
+    <string name="sec_pattern">WZÓR</string>
+    <string name="sec_body">CIAŁO I SIERŚĆ</string>
+    <string name="sec_ears">USZY</string>
+    <string name="sec_tail">OGON</string>
+    <string name="sec_eyes">OCZY</string>
+    <string name="body_coat">%1$s, %2$s</string>
+    <string name="summary">%1$s, %2$s, %3$s, %4$s. Pogłaskana mruczy %5$s s.</string>
+    <string name="fav_move">ULUBIONY RUCH</string>
+    <string name="fav_move_sub">robi to dwa razy częściej</string>
+    <string name="cap_idle">%1$s siedzi</string>
+    <string name="cap_walk">%1$s spaceruje</string>
+    <string name="cap_yawn">%1$s ziewa</string>
+    <string name="cap_sleep">%1$s drzemie</string>
+    <string name="cap_pounce">%1$s poluje na muchę</string>
+    <string name="cap_talk">%1$s gada</string>
+    <string name="cap_ask">%1$s prosi</string>
+    <string name="cap_groom">%1$s myje łapkę</string>
+    <string name="cap_new">%1$s jest nowa!</string>
+    <string name="hiding">%1$s się chowa</string>
+    <string name="hiding_sub">Nie będzie przeszkadzać, dopóki jej nie przywołasz.</string>
+    <string name="notif_hide">Schowaj</string>
+    <string name="notif_stop">Stop</string>
+    <string name="notif_back">Przywołaj ją</string>
+    <string name="hide_target">Schowaj</string>
+    <string name="hide_let_go">Puść, żeby schować</string>
+    <string-array name="presets">
+        <item>Ruda</item>
+        <item>Śnieżka</item>
+        <item>Węgielek</item>
+        <item>Frak</item>
+        <item>Łatka</item>
+        <item>Mochi</item>
+        <item>Puszek</item>
+        <item>Bułka</item>
+    </string-array>
+    <string-array name="gene_fur">
+        <item>Ruda</item>
+        <item>Kremowa</item>
+        <item>Karmelowa</item>
+        <item>Śnieżna</item>
+        <item>Dymna</item>
+        <item>Kakaowa</item>
+        <item>Węglowa</item>
+    </string-array>
+    <string-array name="gene_pattern">
+        <item>Gładka</item>
+        <item>Paski</item>
+        <item>Pręgi</item>
+        <item>Smoking</item>
+        <item>Trikolor</item>
+        <item>Syjam</item>
+        <item>Łatka na uchu</item>
+        <item>Śliniak</item>
+    </string-array>
+    <string-array name="gene_body">
+        <item>Smukła</item>
+        <item>Okrągła</item>
+    </string-array>
+    <string-array name="gene_coat">
+        <item>Krótka sierść</item>
+        <item>Długa sierść</item>
+    </string-array>
+    <string-array name="gene_ears">
+        <item>Spiczaste</item>
+        <item>Wysokie</item>
+        <item>Małe</item>
+        <item>Pędzelki</item>
+    </string-array>
+    <string-array name="gene_tail">
+        <item>Długi</item>
+        <item>Puszysty</item>
+        <item>Kusy</item>
+    </string-array>
+    <string-array name="gene_eyes">
+        <item>Czarne</item>
+        <item>Złote</item>
+        <item>Zielone</item>
+        <item>Niebieskie</item>
+    </string-array>
+    <string-array name="gene_move">
+        <item>Skok</item>
+        <item>Mycie</item>
+        <item>Gadanie</item>
+        <item>Ziewanie</item>
+        <item>Proszenie</item>
+    </string-array>
+    <string-array name="trait_names">
+        <item>Energia</item>
+        <item>Zabawa</item>
+        <item>Gadulstwo</item>
+        <item>Przytulność</item>
+    </string-array>
+    <string-array name="trait_lo">
+        <item>Śpioch</item>
+        <item>Leń</item>
+        <item>Cicha</item>
+        <item>Chłodna</item>
+    </string-array>
+    <string-array name="trait_hi">
+        <item>Wulkan</item>
+        <item>Łowca</item>
+        <item>Gaduła</item>
+        <item>Przylepa</item>
+    </string-array>
+    <string-array name="trait_effect">
+        <item>drzemki, ziewanie, spacery</item>
+        <item>skoki, pościgi</item>
+        <item>mruczanki</item>
+        <item>mruczenie, serduszka, proszenie</item>
+    </string-array>
+    <string-array name="words_energy">
+        <item>Często drzemie</item>
+        <item>Spokojna</item>
+        <item>Wiecznie w ruchu</item>
+    </string-array>
+    <string-array name="words_play">
+        <item>rzadko poluje</item>
+        <item>czasem się bawi</item>
+        <item>rzuca się na wszystko</item>
+    </string-array>
+    <string-array name="words_chat">
+        <item>cicha</item>
+        <item>czasem mruczy</item>
+        <item>gada cały dzień</item>
+    </string-array>
+    <string-array name="words_cuddle">
+        <item>niezależna</item>
+        <item>lubi pieszczoty</item>
+        <item>prosi o głaskanie, mruczy długo</item>
+    </string-array>
+    <string-array name="cat_names">
+        <item>Miso</item>
+        <item>Mruczka</item>
+        <item>Kluska</item>
+        <item>Pianka</item>
+        <item>Fasolka</item>
+        <item>Iskra</item>
+        <item>Psotka</item>
+        <item>Bułeczka</item>
+        <item>Cynamonka</item>
+        <item>Kropka</item>
+        <item>Czarnula</item>
+        <item>Puszka</item>
+        <item>Sówka</item>
+        <item>Figa</item>
+        <item>Wiśnia</item>
+        <item>Jagódka</item>
+        <item>Kicia</item>
+        <item>Tosia</item>
+        <item>Gucia</item>
+        <item>Pestka</item>
+    </string-array>
 </resources>

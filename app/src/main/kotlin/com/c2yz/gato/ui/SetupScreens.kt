@@ -16,24 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -41,18 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.c2yz.gato.R
 import com.c2yz.gato.Settings
-import com.c2yz.gato.cat.Coat
-import com.c2yz.gato.cat.Pose
-import com.c2yz.gato.cat.TICK_MS
-import kotlinx.coroutines.delay
-
-/** A tick counter for small decorative cats. */
-@Composable
-private fun ticker(): Int {
-    var t by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(TICK_MS); t++ } }
-    return t
-}
 
 @Composable
 private fun NameField(value: String, onChange: (String) -> Unit, placeholder: String) {
@@ -89,7 +70,6 @@ private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (
 
 @Composable
 fun OnboardingScreen(settings: Settings, onChange: (Settings) -> Unit, onRoam: (Boolean) -> Unit, onDone: () -> Unit) {
-    val t = ticker()
     Column(
         Modifier.fillMaxSize().paper().safeDrawingPadding().imePadding().padding(horizontal = 20.dp),
     ) {
@@ -97,15 +77,15 @@ fun OnboardingScreen(settings: Settings, onChange: (Settings) -> Unit, onRoam: (
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(40.dp))
-            PixelCat(Pose.IDLE, t, settings.coat, 5.dp)
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(28.dp))
             Text(stringResource(R.string.meet), style = Type.title.copy(fontSize = 32.sp, lineHeight = 38.sp, textAlign = TextAlign.Center))
             Text(stringResource(R.string.meet_sub), style = Type.body.copy(textAlign = TextAlign.Center), modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(22.dp))
             Text(stringResource(R.string.name_label), style = Type.label, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
             NameField(settings.name, { onChange(settings.copy(name = it)) }, stringResource(R.string.default_name))
             Spacer(Modifier.height(14.dp))
+            CatMaker(settings, setup = true, onChange = onChange)
+            Spacer(Modifier.height(12.dp))
             Sticker(Modifier.fillMaxWidth()) {
                 Box(Modifier.padding(16.dp)) {
                     SwitchRow(stringResource(R.string.roam), stringResource(R.string.roam_onboarding), settings.roam, onRoam)
@@ -144,26 +124,7 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> Unit, onRoam: (Bo
             }
         }
 
-        Sticker(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.coat_label), style = Type.label, modifier = Modifier.padding(bottom = 8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for ((coat, label) in listOf(Coat.GINGER to R.string.coat_ginger, Coat.SNOW to R.string.coat_snow, Coat.COAL to R.string.coat_coal)) {
-                        val on = settings.coat == coat
-                        Sticker(
-                            Modifier.weight(1f).height(100.dp)
-                                .selectable(on, role = Role.RadioButton) { onChange(settings.copy(coat = coat)) },
-                            radius = 18.dp, selected = on, selectedColor = Ink.pet, contentAlignment = Alignment.Center,
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                PixelCat(Pose.IDLE, 0, coat, 1.5.dp)
-                                Text(stringResource(label), style = Type.button.copy(fontSize = 14.sp), modifier = Modifier.padding(top = 4.dp))
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        CatMaker(settings, setup = false, onChange = onChange)
 
         Sticker(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {

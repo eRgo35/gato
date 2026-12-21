@@ -31,9 +31,12 @@ class BrainsTest {
     @Test
     fun reducedMotionKeepsHerInPlace() {
         var s = Home()
-        repeat(500) { s = s.step(Random(3), wander = false) }
-        assertEquals(0, s.x)
-        assertEquals(Pose.IDLE, s.pose)
+        val r = Random(3)
+        repeat(500) {
+            s = s.step(r, wander = false)
+            assertEquals(0, s.x)
+            assertTrue(s.pose != Pose.WALK)
+        }
     }
 
     @Test
@@ -101,6 +104,39 @@ class BrainsTest {
         var s = Roam().react(Pose.EAT, 24)
         assertEquals(Pose.EAT, s.pose)
         repeat(24) { s = s.step(Random(2), 300) }
-        assertTrue(s.pose == Pose.WALK || s.pose == Pose.IDLE)
+        assertTrue(s.pose != Pose.EAT)
+    }
+
+    @Test
+    fun natureDecidesWhatSheDoes() {
+        fun counts(n: Nature, sig: String) = List(4000) { n.pickMove(Random(it), sig) }.groupingBy { it }.eachCount()
+        val sleepy = counts(Nature(energy = 10), "")
+        val hyper = counts(Nature(energy = 90), "")
+        assertTrue(sleepy.getValue(Pose.SLEEP) > 3 * (hyper[Pose.SLEEP] ?: 0))
+        assertTrue(hyper.getValue(Pose.WALK) > sleepy.getValue(Pose.WALK))
+        val talker = counts(Nature(chat = 50), "talk")
+        val plain = counts(Nature(chat = 50), "")
+        assertTrue(talker.getValue(Pose.TALK) > plain.getValue(Pose.TALK))
+        assertEquals(19, Nature(cuddle = 20).petTicks)
+        assertEquals(38, Nature(cuddle = 100).petTicks)
+    }
+
+    @Test
+    fun homeCatDoesHerMovesAndActionsInterruptThem() {
+        var s = Home()
+        val r = Random(5)
+        val seen = mutableSetOf<Pose>()
+        repeat(4000) { s = s.step(r, nature = Nature(play = 90), signature = "pounce"); seen += s.pose }
+        assertTrue(Pose.POUNCE in seen && Pose.WALK in seen && Pose.IDLE in seen)
+        s = Home(move = Pose.GROOM, moveUntil = 50).press(Act.FEED)
+        assertEquals(Pose.EAT, s.pose)
+        assertEquals(null, s.move)
+    }
+
+    @Test
+    fun natureSurvivesStorage() {
+        assertEquals(Nature(5, 60, 95, 30), Nature.decode("5.60.95.30"))
+        assertEquals(null, Nature.decode("5.60"))
+        assertEquals(null, Nature.decode(null))
     }
 }

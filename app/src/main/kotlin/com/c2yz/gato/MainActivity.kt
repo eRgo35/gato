@@ -113,6 +113,8 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         RoamService.appVisible = true
+        // Stop in the roaming notification may have turned roaming off while we were away.
+        settings = Prefs.load(this)
         // The overlay permission can be revoked while we were away.
         if (settings.roam && !AndroidSettings.canDrawOverlays(this)) update(settings.copy(roam = false))
         syncRoam()

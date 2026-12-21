@@ -58,11 +58,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.c2yz.gato.R
-import com.c2yz.gato.cat.Coat
+import com.c2yz.gato.cat.Genes
 import com.c2yz.gato.cat.GRID_H
 import com.c2yz.gato.cat.GRID_W
 import com.c2yz.gato.cat.Pose
 import com.c2yz.gato.cat.build
+import com.c2yz.gato.cat.resolve
 import kotlin.math.floor
 import kotlin.math.hypot
 
@@ -119,14 +120,15 @@ fun reducedMotion(): Boolean {
 fun PixelCat(
     pose: Pose,
     frame: Int,
-    coat: Coat,
+    genes: Genes,
     px: Dp,
     modifier: Modifier = Modifier,
     left: Boolean = false,
     toyDot: Boolean = true,
 ) {
     val still = reducedMotion()
-    val rects = remember(pose, frame, coat, toyDot, still) { build(pose, if (still) 0 else frame, coat, toyDot) }
+    val look = remember(genes) { resolve(genes) }
+    val rects = remember(pose, frame, look, toyDot, still) { build(pose, if (still) 0 else frame, look, toyDot) }
     Canvas(modifier.size(px * GRID_W, px * GRID_H)) {
         val u = size.width / GRID_W
         // Whole device pixels, so neighbouring cells meet without seams.
@@ -269,6 +271,8 @@ object Icons {
     val hide = lineIcon("M5 12h14M12 5l-7 7 7 7")
     val menu = lineIcon("M4 7h16M4 12h16M4 17h16", 2.5f)
     val back = lineIcon("M15 18l-6-6 6-6", 3f)
+    val close = lineIcon("M6 6l12 12M18 6L6 18", 3f)
+    val dice = lineIcon("M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", 2.6f)
 }
 
 @Composable
