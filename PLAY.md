@@ -65,4 +65,4 @@ Play may also ask for a short video of the feature: turn on roaming, leave the a
 
 ## Privacy policy
 
-The policy is `pages/privacy/index.html`, published by `.github/workflows/pages.yml` to https://ergo35.github.io/gato/privacy/. Paste that URL into App content › Privacy policy. It says: Gato collects and shares nothing and has no internet access; the cat and settings stay on the phone and go away on uninstall; "Display over other apps" is used only to draw the cat, is off until the user turns roaming on, and can be turned off in settings or from the notification.
+The policy is `pages/privacy/index.html`, published by `.github/workflows/pages.yml` to https://gato.c2yz.com/privacy/. Paste that URL into App content › Privacy policy. It says: Gato collects and shares nothing and has no internet access; the cat and settings stay on the phone and go away on uninstall; "Display over other apps" is used only to draw the cat, is off until the user turns roaming on, and can be turned off in settings or from the notification.
