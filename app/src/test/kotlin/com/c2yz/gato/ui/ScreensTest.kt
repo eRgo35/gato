@@ -65,7 +65,7 @@ class ScreensTest {
         shot("home_feed") { HomeScreen(named, {}) }
         compose.onNodeWithText("FEED").performClick()
         compose.mainClock.advanceTimeBy(300)
-        compose.sees("Fish today. She eats for a few seconds.")
+        compose.sees("Fish today. It eats for a few seconds.")
         compose.onRoot().captureRoboImage("build/shots/home_feed.png")
     }
 }

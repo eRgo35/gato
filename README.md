@@ -7,7 +7,7 @@
 <h1 align="center">Gato</h1>
 
 <p align="center">
-  A pixel cat buddy for Android. She lives on your home screen and, if you let her, walks over your other apps.
+  A pixel cat buddy for Android. It lives on your home screen and, if you let it, walks over your other apps.
 </p>
 
 <p align="center">
@@ -19,19 +19,19 @@
 
 ## Why Gato
 
-A small, squarish pixel cat to keep you company, with nothing to look after. She has no needs, no hunger bar and no
-reminders: pet her when you feel like it and leave her be when you don't. There is no account and no internet access;
+A small, squarish pixel cat to keep you company, with nothing to look after. It has no needs, no hunger bar and no
+reminders: pet it when you feel like it and leave it be when you don't. There is no account and no internet access;
 everything stays on your phone.
 
 ## What it does
 
-- **Play with her:** stroke her to pet (your phone purrs too), feed her, drag a red dot for her to chase, let her nap
-  or wake her up. She also yawns, grooms, pounces at flies, chats and begs for cuddles on her own.
-- **Make your own cat:** a random cat is rolled on first start. Change her fur, pattern, body, coat, ears, tail and
-  eyes, and tune her personality with sliders (energy, playful, chatty, cuddly) and a favourite move she does twice as
+- **Play with it:** stroke it to pet (your phone purrs too), feed it, drag a red dot for it to chase, let it nap
+  or wake it up. It also yawns, grooms, pounces at flies, chats and begs for cuddles on its own.
+- **Make your own cat:** a random cat is rolled on first start. Change its fur, pattern, body, coat, ears, tail and
+  eyes, and tune its personality with sliders (energy, playful, chatty, cuddly) and a favourite move it does twice as
   often.
-- **Let her roam** (off by default): she walks over your other apps and naps on the dock. Hide her from the
-  notification, or drag her onto the **×** like a chat bubble when you need the full screen.
+- **Let it roam** (off by default): it walks over your other apps and naps on the dock. Hide it from the
+  notification, or drag it onto the **×** like a chat bubble when you need the full screen.
 - **English and Polish**, following your phone's language.
 
 ## Get Gato
@@ -41,10 +41,10 @@ Gato is on Google Play in testing, for invited testers only. Ask the maintainer 
 
 ## Quick start
 
-1. **Open Gato.** A new cat is waiting. Give her a name (Miso by default), or roll a different cat and tweak her look
+1. **Open Gato.** A new cat is waiting. Give it a name (Miso by default), or roll a different cat and tweak its look
    and personality.
-2. **Pet her:** stroke her on the home screen. The buttons below her feed, play, nap and wake.
-3. **Want her on your other apps?** Turn on **Let her roam** in Settings. Android asks you to allow
+2. **Pet it:** stroke it on the home screen. The buttons below it feed, play, nap and wake.
+3. **Want it on your other apps?** Turn on **Let it roam** in Settings. Android asks you to allow
    *Display over other apps*; Gato uses it only to draw the cat.
 
 ## Privacy & security

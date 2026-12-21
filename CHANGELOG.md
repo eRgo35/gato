@@ -7,17 +7,21 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The cat is "it" in English: "Let it roam", "Bring it back" and the hints.
+
 ## [1.1] - 2026-12-21
 
 ### Added
 
-- Cat maker: a random cat is rolled on first start; change her fur, pattern,
-  body, coat, ears, tail and eyes, and tune her personality with sliders and a
+- Cat maker: a random cat is rolled on first start; change its fur, pattern,
+  body, coat, ears, tail and eyes, and tune its personality with sliders and a
   favourite move. The same maker is in Settings.
 - More poses and behaviours: yawning, grooming, pouncing at flies, chatting and
   begging for cuddles.
-- Hide the roaming cat from its notification, or drag her onto the × when you
-  need the full screen; bring her back from the notification.
+- Hide the roaming cat from its notification, or drag it onto the × when you
+  need the full screen; bring it back from the notification.
 
 ### Changed
 

@@ -52,7 +52,7 @@ class RoamServiceTest {
         service.onStartCommand(Intent(RoamService.ACTION_HIDE), 0, 2)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
         assertEquals("Miso is hiding", title())
-        assertEquals(listOf("Bring her back", "Stop"), actions())
+        assertEquals(listOf("Bring it back", "Stop"), actions())
 
         service.onStartCommand(Intent(RoamService.ACTION_SHOW), 0, 3)
         assertEquals("Miso is roaming", title())

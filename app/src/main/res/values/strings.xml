@@ -21,25 +21,25 @@
     <string name="say_sleep">zzz…</string>
     <string name="say_surprise">!?</string>
 
-    <string name="hint_idle">Stroke her to pet. Tap to say hi.</string>
-    <string name="hint_walk">She is stretching her legs.</string>
-    <string name="hint_pet">Keep stroking: she purrs and your phone purrs too.</string>
-    <string name="hint_eat">Fish today. She eats for a few seconds.</string>
-    <string name="hint_play">Drag the red dot and she chases it.</string>
-    <string name="hint_sleep">Napping. Tap WAKE or poke her.</string>
+    <string name="hint_idle">Stroke it to pet. Tap to say hi.</string>
+    <string name="hint_walk">It is stretching its legs.</string>
+    <string name="hint_pet">Keep stroking: it purrs and your phone purrs too.</string>
+    <string name="hint_eat">Fish today. It eats for a few seconds.</string>
+    <string name="hint_play">Drag the red dot and the cat chases it.</string>
+    <string name="hint_sleep">Napping. Tap WAKE or poke it.</string>
     <string name="hint_surprise">Boop!</string>
 
     <string name="meet">Meet your new buddy</string>
-    <string name="meet_sub">Give her a name. You can change it later.</string>
+    <string name="meet_sub">Give it a name. You can change it later.</string>
     <string name="name_label">NAME</string>
-    <string name="roam">Let her roam</string>
-    <string name="roam_onboarding">She walks over your other apps and naps on the dock. Android asks you to allow “Display over other apps”.</string>
+    <string name="roam">Let it roam</string>
+    <string name="roam_onboarding">It walks over your other apps and naps on the dock. Android asks you to allow “Display over other apps”.</string>
     <string name="lets_go">LET’S GO</string>
 
     <string name="settings_title">SETTINGS</string>
     <string name="roam_settings">Walks over your other apps. Shows a small “%1$s is roaming” notification while out.</string>
     <string name="purr">Purr vibration</string>
-    <string name="purr_sub">Your phone purrs softly while you pet her.</string>
+    <string name="purr_sub">Your phone purrs softly while you pet it.</string>
     <string name="language">Language</string>
     <string name="language_sub">Follows your phone: English or Polski.</string>
     <string name="footer">Gato 1.1 · works offline, nothing leaves your phone</string>
@@ -50,13 +50,13 @@
     <string name="open_gato">Open Gato</string>
 
     <string name="say_yawn">*yawn*</string>
-    <string name="hint_nap">Napping. Poke her to wake her.</string>
+    <string name="hint_nap">Napping. Poke it to wake it up.</string>
     <string name="hint_groom">Washing a paw. Very busy.</string>
-    <string name="hint_pounce">A fly! She pounces at it.</string>
-    <string name="hint_talk">She has a lot to say.</string>
+    <string name="hint_pounce">A fly! It pounces.</string>
+    <string name="hint_talk">It has a lot to say.</string>
     <string name="hint_yawn">A big yawn. Sleepy cat.</string>
-    <string name="hint_ask">Begging for cuddles. Stroke her!</string>
-    <string name="maker_new">HERE SHE IS</string>
+    <string name="hint_ask">Begging for cuddles. Stroke it!</string>
+    <string name="maker_new">HERE IT IS</string>
     <string name="maker_yours">YOUR CAT</string>
     <string name="roll">Roll</string>
     <string name="roll_label">Roll a new random cat</string>
@@ -75,7 +75,7 @@
     <string name="body_coat">%1$s, %2$s</string>
     <string name="summary">%1$s, %2$s, %3$s, %4$s. A pet purrs for %5$s s.</string>
     <string name="fav_move">FAVOURITE MOVE</string>
-    <string name="fav_move_sub">she does it twice as often</string>
+    <string name="fav_move_sub">it does it twice as often</string>
     <string name="cap_idle">%1$s is sitting</string>
     <string name="cap_walk">%1$s is strolling</string>
     <string name="cap_yawn">%1$s is yawning</string>
@@ -86,10 +86,10 @@
     <string name="cap_groom">%1$s is washing a paw</string>
     <string name="cap_new">%1$s is brand new!</string>
     <string name="hiding">%1$s is hiding</string>
-    <string name="hiding_sub">She’ll stay out of the way until you bring her back.</string>
+    <string name="hiding_sub">It’ll stay out of the way until you bring it back.</string>
     <string name="notif_hide">Hide</string>
     <string name="notif_stop">Stop</string>
-    <string name="notif_back">Bring her back</string>
+    <string name="notif_back">Bring it back</string>
     <string name="hide_target">Hide</string>
     <string name="hide_let_go">Let go to hide</string>
     <string-array name="presets">
