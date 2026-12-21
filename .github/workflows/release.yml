@@ -121,6 +121,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       actions: read
+      contents: read
     env:
       PLAY_PACKAGE: com.c2yz.gato
       PLAY_TRACK: internal
@@ -150,6 +151,11 @@ jobs:
             --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           [ -n "$id" ] || { echo "::error::no successful release run for $TAG"; exit 1; }
           echo "id=$id" >> "$GITHUB_OUTPUT"
+      # For the release notes in docs/store/whatsnew.
+      - uses: actions/checkout@v7
+        if: steps.secret.outputs.configured == 'true'
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/download-artifact@v8
         if: steps.secret.outputs.configured == 'true'
         with:
@@ -194,8 +200,10 @@ jobs:
           version_code=$(call -X POST -H 'Content-Type: application/octet-stream' --data-binary "@$aab" \
             "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PLAY_PACKAGE/edits/$edit/bundles?uploadType=media" \
             | jq -r .versionCode)
-          jq -n --arg track "$PLAY_TRACK" --arg name "$version" --arg code "$version_code" --arg status "$PLAY_RELEASE_STATUS" \
-            '{track: $track, releases: [{name: $name, versionCodes: [$code], status: $status}]}' \
+          notes=$(jq -n --rawfile en docs/store/whatsnew/en-US.txt --rawfile pl docs/store/whatsnew/pl-PL.txt \
+            '[{language: "en-US", text: ($en | rtrimstr("\n"))}, {language: "pl-PL", text: ($pl | rtrimstr("\n"))}]')
+          jq -n --argjson notes "$notes" --arg track "$PLAY_TRACK" --arg name "$version" --arg code "$version_code" --arg status "$PLAY_RELEASE_STATUS" \
+            '{track: $track, releases: [{name: $name, versionCodes: [$code], status: $status, releaseNotes: $notes}]}' \
             | call -X PUT -H 'Content-Type: application/json' --data-binary @- "$api/edits/$edit/tracks/$PLAY_TRACK" > /dev/null
           call -X POST "$api/edits/$edit:commit" > /dev/null
           echo "::notice::Gato $version (version code $version_code) is on the Google Play $PLAY_TRACK track as $PLAY_RELEASE_STATUS."

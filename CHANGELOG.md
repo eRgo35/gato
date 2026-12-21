@@ -7,6 +7,8 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2] - 2026-12-22
+
 ### Added
 
 - Touches, in the app and on the roaming cat: tap for a head bump, double-tap to
@@ -60,5 +62,6 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the dock.
 - English and Polish.
 
-[Unreleased]: https://github.com/eRgo35/gato/compare/v1.1...HEAD
+[Unreleased]: https://github.com/eRgo35/gato/compare/v1.2...HEAD
+[1.2]: https://github.com/eRgo35/gato/compare/v1.1...v1.2
 [1.1]: https://github.com/eRgo35/gato/tree/v1.1

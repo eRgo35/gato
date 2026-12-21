@@ -17,10 +17,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/readme/showcase.png" width="100%" alt="Gato 1.1 on four phones: Miso purring with pixel hearts while being petted; chasing the red dot in Play; the cat maker's personality sliders for energy, playful, chatty and cuddly; and the cat roaming over the Clock app, sitting on the dock">
+  <img src="docs/images/readme/showcase.png" width="100%" alt="Gato on four phones: Miso kneading and purring under a finger; chasing the red dot in Play; the cat maker's personality sliders for energy, playful, chatty and cuddly; and the cat roaming over the Clock app, sitting on the dock">
 </p>
 
-<p align="center"><sub>Real captures of Gato 1.1 on an Android emulator, from the <a href="docs/store/">store kit</a>.</sub></p>
+<p align="center"><sub>Real captures of Gato 1.2 on an Android emulator, from the <a href="docs/store/">store kit</a>.</sub></p>
 
 ## Why Gato
 
@@ -35,8 +35,9 @@ everything stays on your phone.
 - **Make your own cat:** a random cat is rolled on first start. Change its fur, pattern, body, coat, ears, tail and
   eyes, and tune its personality with sliders (energy, playful, chatty, cuddly) and a favourite move it does twice as
   often.
-- **Let it roam** (off by default): it walks over your other apps and naps on the dock. Hide it from the
-  notification, or drag it onto the **×** like a chat bubble when you need the full screen.
+- **Let it roam** (off by default): it walks over your other apps and naps on the dock. It answers the
+  same touches there, and lands on its feet when thrown. Hide it from the notification, or drag it onto
+  the **×** like a chat bubble when you need the full screen.
 - **English and Polish**, following your phone's language.
 
 ## How it works

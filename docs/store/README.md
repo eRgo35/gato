@@ -7,7 +7,8 @@ Everything needed to redo the Google Play listing for a new release.
 | `listing.md` | App name, short and full description in English and Polish, ready to paste. |
 | `graphics/icon-512.png` | Play app icon: the launcher foreground on `#FFCF3F`, 512×512, from `graphics/icon.svg`. |
 | `graphics/feature-1024x500.png` | Play feature graphic, from `graphics/feature.svg` (fonts: Baloo 2 and Pixelify Sans from `app/src/main/res/font/`). |
-| `screenshots/phone/` | 8 phone screenshots, 1080×2160 (Pixel 7 emulator `notae-api35-phone` at `wm size 1080x2160`), status bar blanked. |
+| `screenshots/phone/`, `screenshots/phone-pl/` | 8 phone screenshots in English and in Polish, 1080×2160, taken by `refresh.py`. |
+| `whatsnew/` | Release notes per Play language, at most 500 characters each. |
 
 ## Graphics
 
@@ -24,9 +25,19 @@ Play wants 24-bit PNG with no alpha: `magick in.png -background white -alpha rem
 
 ## Screenshots
 
-1. Fresh install: `adb uninstall com.c2yz.gato; adb install app/build/outputs/apk/debug/app-debug.apk`.
-2. `adb shell wm size 1080x2160` (Play rejects images over 2:1), and `adb shell wm size reset` afterwards.
-3. Shots: first setup with Ginger picked (Look tab, then Personality tab scrolled to the sliders), home, Pet, Feed, Play (red dot caught), roaming over the Clock app (grant overlay with `adb shell appops set com.c2yz.gato SYSTEM_ALERT_WINDOW allow`, turn on **Let it roam**, open Clock), Settings scrolled to the bottom.
-4. Avoid other brands' logos in the shots (no launcher with Google app icons).
-5. `adb exec-out screencap -p > shot.png`, then blank the status bar (122 px on the Pixel 7 emulator at 1080×2160) with the colour just below it:
-   `magick shot.png -fill "$(magick shot.png -format '%[pixel:p{5,125}]' info:)" -draw "rectangle 0,0,1079,121" shot.png`
+`refresh.py` takes all of them in both languages and rebuilds the README's screenshot board from the English ones:
+
+```bash
+./gradlew assembleDebug && docs/store/refresh.py emulator-5554
+```
+
+It needs a running API 35 phone emulator with the Clock app (a Google APIs image) and replaces the Gato data on it. It
+sets the size to 1080×2160 (Play rejects images over 2:1), blanks the status bar and puts the size back. To change what
+a shot shows, edit `take_all`. Look at the result before committing, and keep other brands' logos out of the shots.
+`docs/store/refresh.py --board` rebuilds only the board.
+
+## For a new release
+
+1. Run `refresh.py` if the screens changed.
+2. Update `listing.md` if there is something new to say, and paste it into Play Console.
+3. Rewrite `whatsnew/*.txt`: the release workflow sends them to Play with the bundle.

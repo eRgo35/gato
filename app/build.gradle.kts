@@ -17,8 +17,8 @@ android {
         applicationId = "com.c2yz.gato"
         minSdk = 26
         targetSdk = 36
-        versionName = "1.1"
-        versionCode = 3
+        versionName = "1.2"
+        versionCode = 4
     }
 
     // Release signing comes only from these variables (see PLAY.md); without all four the release build is unsigned.

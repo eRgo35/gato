@@ -22,16 +22,21 @@ A pixel cat buddy for your phone. Pet it, feed it, play, and let it roam.
 Gato is a small, squarish pixel cat that keeps you company. It has no needs: no hunger bar, no reminders, nothing to look after. Pet it when you feel like it and leave it be when you don't.
 
 PLAY WITH IT
-• Pet: stroke it and it purrs, and your phone purrs with it.
+• Pet: stroke it and it purrs, and your phone purrs with it, out loud too.
 • Feed: fish today. It eats for a few seconds.
-• Play: drag the red dot and the cat chases it.
+• Play: move a finger anywhere and the cat chases the red dot.
 • Nap: it curls up and sleeps until you poke it.
+
+IT ANSWERS YOUR TOUCH
+• Tap it for a head bump, or double-tap to boop its nose.
+• Hold a finger on its side and it kneads. Hold it on its face and it blinks back slowly.
+• Shake the phone and it gets dizzy. Put it on the charger and it curls up for a nap.
 
 MAKE YOUR OWN CAT
 Start from a random cat or one of eight ready ones (Ginger, Snow, Coal, Tux, Patch, Mochi, Fluff, Bun), then change its fur, pattern, body, coat, ears, tail and eyes. Four sliders set its personality: sleepy or hyper, lazy or a hunter, quiet or a talker, aloof or a lap cat. Pick its favourite move and it does it twice as often. You can change all of it later in Settings.
 
 LET IT ROAM (OPTIONAL)
-Turn on "Let it roam" and it walks over your other apps. A small "Miso is roaming" notification shows while it is out. Hide it or stop it from the notification, or drag it to the × at the bottom of the screen when you need the full screen for a while. Roaming is off until you turn it on.
+Turn on "Let it roam" and it walks over your other apps. It answers the same touches there, and if you throw it, it lands on its feet. A small "Miso is roaming" notification shows while it is out. Hide it or stop it from the notification, or drag it to the × at the bottom of the screen when you need the full screen for a while. Roaming is off until you turn it on.
 
 PRIVATE BY DESIGN
 • Works offline: the app has no internet access.
@@ -61,16 +66,21 @@ Pikselowy kot na Twoim telefonie. Głaszcz go, karm, baw się i puść na spacer
 Gato to mały, kanciasty pikselowy kot, który dotrzymuje Ci towarzystwa. Nie ma żadnych potrzeb: żadnego paska głodu, żadnych przypomnień, nic do pilnowania. Głaszcz go, kiedy masz ochotę, a kiedy nie, daj mu spokój.
 
 BAW SIĘ Z NIM
-• Głaskaj: kot mruczy, a telefon razem z nim.
+• Głaskaj: kot mruczy, a telefon razem z nim, także na głos.
 • Karm: dziś rybka. Je przez kilka sekund.
-• Baw się: przesuwaj czerwoną kropkę, a kot ją goni.
+• Baw się: przesuwaj palcem gdziekolwiek, a kot goni czerwoną kropkę.
 • Drzemka: zwija się w kłębek i śpi, aż go szturchniesz.
+
+REAGUJE NA DOTYK
+• Stuknij go, a trąci Cię głową. Stuknij dwa razy, a dostanie pstryczka w nos.
+• Przytrzymaj palec na jego boku, a zacznie ugniatać. Na pyszczku, a powoli odmruga.
+• Potrząśnij telefonem, a zakręci mu się w głowie. Podłącz ładowarkę, a zwinie się na drzemkę.
 
 STWÓRZ SWOJEGO KOTA
 Zacznij od losowego kota albo jednego z ośmiu gotowych (Ginger, Snow, Coal, Tux, Patch, Mochi, Fluff, Bun), a potem zmień mu futro, wzór, sylwetkę, sierść, uszy, ogon i oczy. Cztery suwaki ustawiają charakter: śpioch czy wulkan, leń czy łowca, cichy czy gaduła, chłodny czy przylepa. Wybierz mu ulubiony ruch, a będzie go robić dwa razy częściej. Wszystko zmienisz później w Ustawieniach.
 
 NIECH SPACERUJE (OPCJONALNIE)
-Włącz „Niech spaceruje”, a kot zacznie chodzić po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „Miso spaceruje”. Schowasz go lub zatrzymasz z powiadomienia albo przeciągniesz na × na dole ekranu, gdy na chwilę potrzebujesz całego ekranu. Spacery są wyłączone, dopóki ich nie włączysz.
+Włącz „Niech spaceruje”, a kot zacznie chodzić po innych aplikacjach. Reaguje tam na te same gesty, a rzucony ląduje na łapach. Gdy spaceruje, widać małe powiadomienie „Miso spaceruje”. Schowasz go lub zatrzymasz z powiadomienia albo przeciągniesz na × na dole ekranu, gdy na chwilę potrzebujesz całego ekranu. Spacery są wyłączone, dopóki ich nie włączysz.
 
 PRYWATNOŚĆ OD POCZĄTKU
 • Działa offline: aplikacja nie ma dostępu do internetu.

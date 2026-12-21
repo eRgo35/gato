@@ -17,13 +17,13 @@ Keep a copy of the keystore and its password in Vaultwarden. Never commit them.
 
 ## Releasing
 
-Raise `versionCode` and `versionName` in `app/build.gradle.kts` (Play refuses a code it has seen), commit to `main`, then tag with the same version and push:
+Raise `versionCode` and `versionName` in `app/build.gradle.kts` (Play refuses a code it has seen), commit to `main`, update the store kit (`docs/store/README.md`), then tag with the same version and push:
 
 ```sh
 git tag v1.2 && git push origin main v1.2
 ```
 
-`.github/workflows/release.yml` checks that the tag matches `versionName` and is on `main`, runs the unit tests, builds the release APK and AAB signed with the upload key, checks both against the fingerprint above and keeps them as the run's artifact `gato-v1.2`. When the `PLAY_SERVICE_ACCOUNT_JSON` secret is set, it then uploads the AAB to the internal testing track and rolls it out, so testers get the update from the Play Store. Without that secret, download the AAB from the run and upload it by hand in Play Console › Test and release › Testing › Internal testing › Create new release. To retry only the Play upload: Actions › Release › Run workflow, with the tag.
+`.github/workflows/release.yml` checks that the tag matches `versionName` and is on `main`, runs the unit tests, builds the release APK and AAB signed with the upload key, checks both against the fingerprint above and keeps them as the run's artifact `gato-v1.2`. When the `PLAY_SERVICE_ACCOUNT_JSON` secret is set, it then uploads the AAB to the internal testing track and rolls it out, so testers get the update from the Play Store, with the release notes from `docs/store/whatsnew/`. Without that secret, download the AAB from the run and upload it by hand in Play Console › Test and release › Testing › Internal testing › Create new release. To retry only the Play upload: Actions › Release › Run workflow, with the tag.
 
 Repository secrets: `GATO_KEYSTORE_BASE64` (the keystore, base64), `GATO_KEYSTORE_PASSWORD`, `GATO_KEY_ALIAS`, `GATO_KEY_PASSWORD`, and `PLAY_SERVICE_ACCOUNT_JSON` (the same Google Cloud service account as Notae; in Play Console › Users and permissions, give it "Release apps to testing tracks" for Gato).
 
