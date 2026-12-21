@@ -21,8 +21,23 @@ android {
         versionCode = 2
     }
 
+    // Release signing comes only from these variables (see PLAY.md); without all four the release build is unsigned.
+    val keystore = System.getenv("GATO_KEYSTORE")
+    val keystorePassword = System.getenv("GATO_KEYSTORE_PASSWORD")
+    val keyAlias = System.getenv("GATO_KEY_ALIAS")
+    val keyPassword = System.getenv("GATO_KEY_PASSWORD")
+    val upload = if (listOf(keystore, keystorePassword, keyAlias, keyPassword).all { !it.isNullOrEmpty() }) {
+        signingConfigs.create("upload") {
+            storeFile = file(keystore!!)
+            storePassword = keystorePassword
+            this.keyAlias = keyAlias
+            this.keyPassword = keyPassword
+        }
+    } else null
+
     buildTypes {
         release {
+            signingConfig = upload
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
