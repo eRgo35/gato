@@ -1,21 +1,26 @@
 <p align="center">
+  <img src="docs/images/readme/hero.svg" width="100%" alt="Gato, a pixel cat buddy for Android: pet it, feed it, play with it, and let it roam over your other apps">
+</p>
+
+<p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <a href="#get-gato"><img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 8.0+ (API 26)"></a>
   <a href="https://gato.c2yz.com/privacy/"><img src="https://img.shields.io/badge/privacy-nothing%20leaves%20your%20phone-FFD23F" alt="Privacy: nothing leaves your phone"></a>
 </p>
 
-<h1 align="center">Gato</h1>
-
-<p align="center">
-  A pixel cat buddy for Android. It lives on your home screen and, if you let it, walks over your other apps.
-</p>
-
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
   <a href="#build-from-source">Build</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://gato.c2yz.com/privacy/">Privacy</a>
 </p>
+
+<p align="center">
+  <img src="docs/images/readme/showcase.png" width="100%" alt="Gato 1.1 on four phones: Miso purring with pixel hearts while being petted; chasing the red dot in Play; the cat maker's personality sliders for energy, playful, chatty and cuddly; and the cat roaming over the Clock app, sitting on the dock">
+</p>
+
+<p align="center"><sub>Real captures of Gato 1.1 on an Android emulator, from the <a href="docs/store/">store kit</a>.</sub></p>
 
 ## Why Gato
 
@@ -33,6 +38,16 @@ everything stays on your phone.
 - **Let it roam** (off by default): it walks over your other apps and naps on the dock. Hide it from the
   notification, or drag it onto the **×** like a chat bubble when you need the full screen.
 - **English and Polish**, following your phone's language.
+
+## How it works
+
+<p align="center">
+  <img src="docs/images/readme/how-it-works.svg" width="100%" alt="Your cat is a look (fur, pattern, body, coat, ears, tail, eyes) and a personality (energy, playful, chatty, cuddly, a favourite move), set in the cat maker. Its nature picks what it does next, and you can pet, feed, play, nap or wake it. It lives on Gato's home screen and, if you let it roam, over your other apps. Everything stays on the phone.">
+</p>
+
+The cat is drawn in code, pixel by pixel, from its genes, so every cat you roll is its own. Between walks its
+personality picks the next move: an energetic cat walks more, a sleepy one yawns and naps, a cuddly one purrs longer
+and begs for cuddles, and its favourite move comes up twice as often.
 
 ## Get Gato
 

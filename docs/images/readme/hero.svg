@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+  <title id="title">Gato</title>
+  <desc id="desc">Gato, a pixel cat buddy for Android: pet it, feed it, play with it, and let it roam over your other apps. The orange pixel cat from the app says mrrp next to the red dot it chases.</desc>
+
+  <defs>
+    <!-- the faint dot grid of the app's background -->
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect x="17" y="17" width="6" height="6" fill="#1B1B1B" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="card"><rect width="1200" height="400" rx="28"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1200" height="400" fill="#FFCF3F"/>
+    <rect width="1200" height="400" fill="url(#dots)"/>
+  </g>
+
+  <g id="title-block" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" fill="#1B1B1B">
+    <text x="64" y="74" font-size="20" font-weight="800" letter-spacing="3">PIXEL CAT BUDDY FOR ANDROID</text>
+    <!-- GATO in square pixels, like the app's headings -->
+    <path d="M84 104h100v20h-100zM64 124h40v20h-40zM64 144h40v20h-40zM64 164h40v20h-40zM124 164h60v20h-60zM64 184h40v20h-40zM144 184h40v20h-40zM64 204h40v20h-40zM144 204h40v20h-40zM84 224h80v20h-80zM224 104h80v20h-80zM204 124h40v20h-40zM284 124h40v20h-40zM204 144h40v20h-40zM284 144h40v20h-40zM204 164h120v20h-120zM204 184h40v20h-40zM284 184h40v20h-40zM204 204h40v20h-40zM284 204h40v20h-40zM204 224h40v20h-40zM284 224h40v20h-40zM344 104h120v20h-120zM384 124h40v20h-40zM384 144h40v20h-40zM384 164h40v20h-40zM384 184h40v20h-40zM384 204h40v20h-40zM384 224h40v20h-40zM504 104h80v20h-80zM484 124h40v20h-40zM564 124h40v20h-40zM484 144h40v20h-40zM564 144h40v20h-40zM484 164h40v20h-40zM564 164h40v20h-40zM484 184h40v20h-40zM564 184h40v20h-40zM484 204h40v20h-40zM564 204h40v20h-40zM504 224h80v20h-80z"/>
+    <text x="64" y="296" font-size="32" font-weight="600">Pet it, feed it, play with it,</text>
+    <text x="64" y="336" font-size="32" font-weight="600">and let it roam over your other apps.</text>
+  </g>
+
+  <!-- the cat from the launcher icon, at 6x -->
+  <g id="cat">
+    <rect x="780" y="318" width="282" height="14" rx="7" fill="#1B1B1B" fill-opacity="0.12"/>
+    <g transform="translate(564 -168) scale(6)">
+    <path fill="#1b1b1b" d="M68,70h10v4h-10zM70,68h6v8h-6zM72,62h8v8h-8zM74,60h4v12h-4zM74,58h8v4h-8zM76,56h4v8h-4zM38,76h8v4h-8zM40,74h4v8h-4zM44,76h8v4h-8zM46,74h4v8h-4zM56,76h8v4h-8zM58,74h4v8h-4zM62,76h8v4h-8zM64,74h4v8h-4zM36,52h36v24h-36zM38,50h32v28h-32zM38,46h8v2h-8zM40,44h4v6h-4zM38,48h10v2h-10zM40,46h6v6h-6zM38,50h12v2h-12zM40,48h8v6h-8zM62,46h8v2h-8zM64,44h4v6h-4zM60,48h10v2h-10zM62,46h6v6h-6zM58,50h12v2h-12zM60,48h8v6h-8z"/>
+    <path fill="#f2913d" d="M70,70h6v4h-6zM74,62h4v8h-4z"/>
+    <path fill="#c8621f" d="M76,58h4v4h-4z"/>
+    <path fill="#f2913d" d="M40,76h4v4h-4zM46,76h4v4h-4zM58,76h4v4h-4zM64,76h4v4h-4zM38,52h32v24h-32zM40,46h4v2h-4zM40,48h6v2h-6zM40,50h8v2h-8zM64,46h4v2h-4zM62,48h6v2h-6zM60,50h8v2h-8z"/>
+    <path fill="#ffb3c6" d="M42,48h2v4h-2zM64,48h2v4h-2z"/>
+    <path fill="#c8621f" d="M48,52h2v4h-2zM52,52h4v2h-4zM58,52h2v4h-2z"/>
+    <path fill="#1b1b1b" d="M44,60h4v6h-4z"/>
+    <path fill="#ffffff" d="M44,60h2v2h-2z"/>
+    <path fill="#1b1b1b" d="M60,60h4v6h-4z"/>
+    <path fill="#ffffff" d="M60,60h2v2h-2z"/>
+    <path fill="#ff6f91" d="M40,66h4v2h-4zM64,66h4v2h-4zM52,66h4v2h-4z"/>
+    <path fill="#1b1b1b" d="M48,68h2v2h-2zM50,70h2v2h-2zM52,68h4v2h-4zM56,70h2v2h-2zM58,68h2v2h-2z"/>
+    </g>
+  </g>
+
+  <!-- speech bubble, as the cat talks in the app -->
+  <g id="bubble">
+    <path d="M664 34h148a22 22 0 0 1 22 22v28a22 22 0 0 1-22 22h-34l-10 22-14-22h-90a22 22 0 0 1-22-22v-28a22 22 0 0 1 22-22z" fill="#1B1B1B" transform="translate(5 6)"/>
+    <path d="M664 34h148a22 22 0 0 1 22 22v28a22 22 0 0 1-22 22h-34l-10 22-14-22h-90a22 22 0 0 1-22-22v-28a22 22 0 0 1 22-22z" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="4" stroke-linejoin="round"/>
+    <text x="738" y="82" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="700" fill="#1B1B1B">mrrp?</text>
+  </g>
+
+  <!-- the red dot it chases in Play -->
+  <circle cx="1118" cy="300" r="13" fill="#FF2D2D" stroke="#1B1B1B" stroke-width="4"/>
+</svg>

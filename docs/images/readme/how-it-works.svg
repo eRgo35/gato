@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="626" viewBox="0 0 1200 626" role="img" aria-labelledby="title desc">
+  <title id="title">How Gato works</title>
+  <desc id="desc">Your cat is a look (fur, pattern, body, coat, ears, tail, eyes) and a personality (energy, playful, chatty, cuddly, a favourite move). Its nature picks what it does next: walks, yawns, naps, grooms, pounces at flies, chats and begs for cuddles, and you can pet, feed, play, nap or wake it. It lives on Gato's home screen and, if you let it roam, over your other apps. Everything stays on the phone: no internet permission.</desc>
+  <defs>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse"><rect x="17" y="17" width="6" height="6" fill="#1B1B1B" fill-opacity="0.06"/></pattern>
+    <clipPath id="board"><rect width="1200" height="626" rx="28"/></clipPath>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1B1B1B"/></marker>
+  </defs>
+  <g clip-path="url(#board)"><rect width="1200" height="626" fill="#FFCF3F"/><rect width="1200" height="626" fill="url(#dots)"/></g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" fill="#1B1B1B">
+  <g font-size="20" font-weight="800" letter-spacing="3">
+    <text x="56" y="62">YOUR CAT</text>
+    <text x="440" y="62">ITS DAY</text>
+    <text x="830" y="62">WHERE IT LIVES</text>
+  </g>
+  <rect x="61" y="92" width="300" height="126" rx="18" fill="#1B1B1B"/>
+  <rect x="56" y="86" width="300" height="126" rx="18" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="4"/>
+  <text x="80" y="126" font-size="24" font-weight="800">Look</text>
+  <text x="80" y="161.6" font-size="20" fill-opacity="0.78">fur, pattern, body, coat,</text>
+  <text x="80" y="188.6" font-size="20" fill-opacity="0.78">ears, tail and eyes</text>
+  <rect x="61" y="246" width="300" height="126" rx="18" fill="#1B1B1B"/>
+  <rect x="56" y="240" width="300" height="126" rx="18" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="4"/>
+  <text x="80" y="280" font-size="24" font-weight="800">Personality</text>
+  <text x="80" y="315.6" font-size="20" fill-opacity="0.78">energy, playful, chatty,</text>
+  <text x="80" y="342.6" font-size="20" fill-opacity="0.78">cuddly, a favourite move</text>
+  <rect x="56" y="394" width="300" height="96" rx="18" fill="none" stroke="#1B1B1B" stroke-width="3" stroke-dasharray="10 8" stroke-opacity="0.55"/>
+  <text x="80" y="434" font-size="22" font-weight="800">Cat maker</text>
+  <text x="80" y="468.8" font-size="20" fill-opacity="0.78">roll a new cat or tweak it</text>
+  <rect x="445" y="92" width="316" height="404" rx="18" fill="#1B1B1B"/>
+  <rect x="440" y="86" width="316" height="404" rx="18" fill="#FFF7DC" stroke="#1B1B1B" stroke-width="4"/>
+  <text x="464" y="126" font-size="28" font-weight="800">Its nature</text>
+  <text x="464" y="163.2" font-size="20" fill-opacity="0.78">picks what it does next:</text>
+  <text x="464" y="190.2" font-size="20" fill-opacity="0.78">walks, yawns, naps, grooms,</text>
+  <text x="464" y="217.2" font-size="20" fill-opacity="0.78">pounces at flies, chats,</text>
+  <text x="464" y="244.2" font-size="20" fill-opacity="0.78">begs for cuddles</text>
+  <line x1="464" y1="318" x2="732" y2="318" stroke="#1B1B1B" stroke-width="2" stroke-dasharray="6 6" stroke-opacity="0.4"/>
+  <text x="464" y="356" font-size="22" font-weight="800">You</text>
+  <text x="464" y="386" font-size="20" fill-opacity="0.78">pet, feed, play, nap or wake</text>
+  <g transform="translate(576 318) scale(2)"><path fill="#1b1b1b" d="M68,70h10v4h-10zM70,68h6v8h-6zM72,62h8v8h-8zM74,60h4v12h-4zM74,58h8v4h-8zM76,56h4v8h-4zM38,76h8v4h-8zM40,74h4v8h-4zM44,76h8v4h-8zM46,74h4v8h-4zM56,76h8v4h-8zM58,74h4v8h-4zM62,76h8v4h-8zM64,74h4v8h-4zM36,52h36v24h-36zM38,50h32v28h-32zM38,46h8v2h-8zM40,44h4v6h-4zM38,48h10v2h-10zM40,46h6v6h-6zM38,50h12v2h-12zM40,48h8v6h-8zM62,46h8v2h-8zM64,44h4v6h-4zM60,48h10v2h-10zM62,46h6v6h-6zM58,50h12v2h-12zM60,48h8v6h-8z"/><path fill="#f2913d" d="M70,70h6v4h-6zM74,62h4v8h-4z"/><path fill="#c8621f" d="M76,58h4v4h-4z"/><path fill="#f2913d" d="M40,76h4v4h-4zM46,76h4v4h-4zM58,76h4v4h-4zM64,76h4v4h-4zM38,52h32v24h-32zM40,46h4v2h-4zM40,48h6v2h-6zM40,50h8v2h-8zM64,46h4v2h-4zM62,48h6v2h-6zM60,50h8v2h-8z"/><path fill="#ffb3c6" d="M42,48h2v4h-2zM64,48h2v4h-2z"/><path fill="#c8621f" d="M48,52h2v4h-2zM52,52h4v2h-4zM58,52h2v4h-2z"/><path fill="#1b1b1b" d="M44,60h4v6h-4z"/><path fill="#ffffff" d="M44,60h2v2h-2z"/><path fill="#1b1b1b" d="M60,60h4v6h-4z"/><path fill="#ffffff" d="M60,60h2v2h-2z"/><path fill="#ff6f91" d="M40,66h4v2h-4zM64,66h4v2h-4zM52,66h4v2h-4z"/><path fill="#1b1b1b" d="M48,68h2v2h-2zM50,70h2v2h-2zM52,68h4v2h-4zM56,70h2v2h-2zM58,68h2v2h-2z"/></g>
+  <rect x="835" y="92" width="314" height="126" rx="18" fill="#1B1B1B"/>
+  <rect x="830" y="86" width="314" height="126" rx="18" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="4"/>
+  <text x="854" y="126" font-size="24" font-weight="800">Gato's home screen</text>
+  <text x="854" y="161.6" font-size="20" fill-opacity="0.78">pet it whenever you</text>
+  <text x="854" y="188.6" font-size="20" fill-opacity="0.78">open the app</text>
+  <rect x="835" y="246" width="314" height="250" rx="18" fill="#1B1B1B"/>
+  <rect x="830" y="240" width="314" height="250" rx="18" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="4"/>
+  <text x="854" y="280" font-size="24" font-weight="800">Over your other apps</text>
+  <text x="854" y="315.6" font-size="20" fill-opacity="0.78">Let it roam: off by default.</text>
+  <text x="854" y="342.6" font-size="20" fill-opacity="0.78">It walks over apps and naps</text>
+  <text x="854" y="369.6" font-size="20" fill-opacity="0.78">on the dock. Hide it from</text>
+  <text x="854" y="396.6" font-size="20" fill-opacity="0.78">the notification, or drag it</text>
+  <text x="854" y="423.6" font-size="20" fill-opacity="0.78">onto the ×.</text>
+  <path d="M362 149C404 149 396 236 432 246" fill="none" stroke="#1B1B1B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head)"/>
+  <path d="M362 303H432" fill="none" stroke="#1B1B1B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head)"/>
+  <path d="M206 392V376" fill="none" stroke="#1B1B1B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head)"/>
+  <path d="M762 220C796 214 790 149 822 149" fill="none" stroke="#1B1B1B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head)"/>
+  <path d="M762 300C796 306 792 365 822 365" fill="none" stroke="#1B1B1B" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head)"/>
+  <rect x="56" y="520" width="1088" height="76" rx="18" fill="none" stroke="#1B1B1B" stroke-width="3" stroke-dasharray="10 8" stroke-opacity="0.55"/>
+  <text x="80" y="566" font-size="20"><tspan font-size="22" font-weight="800">Only on your phone:</tspan><tspan dx="8" fill-opacity="0.78">no internet permission; the cat and its settings stay in Gato&#8217;s private storage</tspan></text>
+  </g>
+</svg>
