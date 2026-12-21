@@ -15,21 +15,31 @@ Play App Signing holds the key that signs what testers install. The build signs 
 
 Keep a copy of the keystore and its password in Vaultwarden. Never commit them.
 
-## Building a release
+## Releasing
 
-Raise `versionCode` (and `versionName`) in `app/build.gradle.kts`: Play refuses a code it has seen. Then:
+Raise `versionCode` and `versionName` in `app/build.gradle.kts` (Play refuses a code it has seen), commit to `main`, then tag with the same version and push:
+
+```sh
+git tag v1.2 && git push origin main v1.2
+```
+
+`.github/workflows/release.yml` checks that the tag matches `versionName` and is on `main`, runs the unit tests, builds the release APK and AAB signed with the upload key, checks both against the fingerprint above and keeps them as the run's artifact `gato-v1.2`. When the `PLAY_SERVICE_ACCOUNT_JSON` secret is set, it then uploads the AAB to the internal testing track and rolls it out, so testers get the update from the Play Store. Without that secret, download the AAB from the run and upload it by hand in Play Console › Test and release › Testing › Internal testing › Create new release. To retry only the Play upload: Actions › Release › Run workflow, with the tag.
+
+Repository secrets: `GATO_KEYSTORE_BASE64` (the keystore, base64), `GATO_KEYSTORE_PASSWORD`, `GATO_KEY_ALIAS`, `GATO_KEY_PASSWORD`, and `PLAY_SERVICE_ACCOUNT_JSON` (the same Google Cloud service account as Notae; in Play Console › Users and permissions, give it "Release apps to testing tracks" for Gato).
+
+Jobs run on the self-hosted runner labelled `gato` on forge02 while the repository variable `LOCAL_RUNNER` is `on`; `gh variable set LOCAL_RUNNER --body off` sends them back to GitHub's machines (for example when forge02 is off).
+
+A local signed build, without CI:
 
 ```sh
 D=~/.local/share/gato-release && P=$(cat $D/password.txt) && JAVA_HOME=/usr/lib/jvm/java-25-openjdk GATO_KEYSTORE=$D/gato-upload.p12 GATO_KEYSTORE_PASSWORD="$P" GATO_KEY_ALIAS=gato-upload GATO_KEY_PASSWORD="$P" ./gradlew :app:bundleRelease
 ```
 
-Upload `app/build/outputs/bundle/release/app-release.aab` in Play Console › Test and release › Testing › Internal testing › Create new release. Testers get the update from the Play Store.
-
 ## First setup in Play Console
 
 1. Create app: name "Gato", default language English (United States), App, Free.
 2. Internal testing › Testers: create an email list with your friend's Google account. Copy the opt-in link and send it to them.
-3. Upload the bundle to a new internal release and accept Play App Signing.
+3. Upload the first bundle by hand (the Play API cannot create an app) to a new internal release and accept Play App Signing. Later releases go through the tag.
 4. Fill in the App content forms below if Play Console asks for them.
 
 Your friend opens the opt-in link on their phone, taps "Become a tester", then installs Gato from the Play Store link on that page. Gato does not show up in Play search.
@@ -55,4 +65,4 @@ Play may also ask for a short video of the feature: turn on roaming, leave the a
 
 ## Privacy policy
 
-The policy page is https://claude.ai/artifact/9tsE9xEbvEHCVvSUuJH58Y. Share it with "anyone with the link" on claude.ai, then paste that URL into App content › Privacy policy. It says: Gato collects and shares nothing and has no internet access; the cat and settings stay on the phone and go away on uninstall; "Display over other apps" is used only to draw the cat, is off until the user turns roaming on, and can be turned off in settings or from the notification.
+The policy is `pages/privacy/index.html`, published by `.github/workflows/pages.yml` to https://ergo35.github.io/gato/privacy/. Paste that URL into App content › Privacy policy. It says: Gato collects and shares nothing and has no internet access; the cat and settings stay on the phone and go away on uninstall; "Display over other apps" is used only to draw the cat, is off until the user turns roaming on, and can be turned off in settings or from the notification.
