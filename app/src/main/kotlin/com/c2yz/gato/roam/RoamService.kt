@@ -189,7 +189,7 @@ class RoamService : Service() {
         )
         val name = settings.displayName(getString(R.string.default_name))
         val n = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(if (hidden) R.string.hiding else R.string.roaming, name))
             .setContentText(getString(if (hidden) R.string.hiding_sub else R.string.roaming_sub))
             .setContentIntent(open)
@@ -205,7 +205,7 @@ class RoamService : Service() {
         val pi = PendingIntent.getService(
             this, what.hashCode(), Intent(this, RoamService::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE,
         )
-        return Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_launcher_foreground), getString(label), pi).build()
+        return Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_notification), getString(label), pi).build()
     }
 
     private val tick = object : Runnable {

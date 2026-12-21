@@ -7,6 +7,11 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The notification icon and the themed launcher icon show a cat with eyes and
+  ears instead of a solid blob.
+
 ## [1.1] - 2026-12-21
 
 ### Added

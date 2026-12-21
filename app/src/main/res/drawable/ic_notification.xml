@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar and notification icon: the themed-icon cat, cropped so it fills the 24dp icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="52" android:viewportHeight="52">
+    <group android:translateX="-33" android:translateY="-37">
+        <path android:fillColor="#ffffff" android:pathData="M40,44h4v2h-4zM64,44h4v2h-4zM38,46h8v2h-8zM62,46h8v2h-8zM38,48h4v2h-4zM44,48h4v2h-4zM60,48h4v2h-4zM66,48h4v2h-4zM38,50h4v2h-4zM44,50h20v2h-20zM66,50h4v2h-4zM36,52h36v2h-36zM36,54h36v2h-36zM36,56h36v2h-36zM76,56h4v2h-4zM36,58h36v2h-36zM74,58h8v2h-8zM36,60h8v2h-8zM48,60h12v2h-12zM64,60h8v2h-8zM74,60h8v2h-8zM36,62h8v2h-8zM48,62h12v2h-12zM64,62h16v2h-16zM36,64h8v2h-8zM48,64h12v2h-12zM64,64h16v2h-16zM36,66h44v2h-44zM36,68h44v2h-44zM36,70h42v2h-42zM36,72h42v2h-42zM36,74h40v2h-40zM38,76h32v2h-32zM38,78h14v2h-14zM56,78h14v2h-14zM40,80h4v2h-4zM46,80h4v2h-4zM58,80h4v2h-4zM64,80h4v2h-4z" />
+    </group>
+</vector>
