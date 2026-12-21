@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in Gato does not work as expected.
+title: "bug: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Security problems: do **not** file them here, see
+        [SECURITY.md](https://github.com/eRgo35/gato/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Gato version
+      description: Shown at the bottom of Gato's settings. Say "built from main" with the commit if you built it yourself.
+      placeholder: "1.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How was Gato installed?
+      options:
+        - Google Play (testing)
+        - Built from source (debug build)
+        - Built from source (release build)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      description: Say whether this is a physical device or an emulator.
+      placeholder: "Pixel 8, Android 16 (physical)"
+  - type: dropdown
+    id: roaming
+    attributes:
+      label: Was roaming on?
+      options:
+        - "Yes"
+        - "No"
+        - Not sure
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead. Screenshots and screen recordings are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Gato ...
+        2. Tap ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: For a crash, the `adb logcat -b crash -v threadtime` block. Remove personal details first.
+      render: text

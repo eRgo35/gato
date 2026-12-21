@@ -37,7 +37,7 @@ D=~/.local/share/gato-release && P=$(cat $D/password.txt) && JAVA_HOME=/usr/lib/
 
 ## First setup in Play Console
 
-1. Create app: name "Gato", default language English (United States), App, Free.
+1. Create app: name "Gato", default language English (United States), App, Free. Then Store settings › App category: Entertainment (you can change app/game and category later).
 2. Internal testing › Testers: create an email list with your friend's Google account. Copy the opt-in link and send it to them.
 3. Upload the first bundle by hand (the Play API cannot create an app) to a new internal release and accept Play App Signing. Later releases go through the tag.
 4. Fill in the App content forms below if Play Console asks for them.
@@ -54,7 +54,7 @@ Your friend opens the opt-in link on their phone, taps "Become a tester", then i
 
 **Data safety:** Does your app collect or share any of the required user data types? **No.** Gato has no internet permission; the cat's name, look and settings stay on the phone.
 
-**Content rating (IARC questionnaire):** Category "All other app types". No violence, sexuality, language, controlled substances, gambling or user interaction. Users cannot talk to each other, share location or buy digital goods.
+**Content rating (IARC questionnaire):** Pick the non-game category that fits best ("All other app types" or Entertainment, whichever the form offers). No violence, sexuality, language, controlled substances, gambling or user interaction. Users cannot talk to each other, share location or buy digital goods.
 
 **Target audience:** 13 and over. A younger age group brings in the Families policy.
 

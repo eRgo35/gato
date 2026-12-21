@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest an improvement or a new capability.
+title: "feat: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gato is an offline toy: no internet, no accounts, no needs or reminders. Ideas that fit those principles are
+        the easiest to accept.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like?
+      description: What should the cat do, or what is awkward today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How could it work?
+      description: A rough description is fine. Sketches and screenshots help.
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Fit with the project
+      options:
+        - label: This does not need internet access, an account or telemetry.
+        - label: This does not give the cat needs, guilt or reminders.
