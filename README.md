@@ -30,8 +30,8 @@ everything stays on your phone.
 
 ## What it does
 
-- **Play with it:** stroke it to pet (your phone purrs too), feed it, drag a red dot for it to chase, let it nap
-  or wake it up. It also yawns, grooms, pounces at flies, chats and begs for cuddles on its own.
+- **Play with it:** stroke it to pet (your phone purrs too), feed it, move a red dot for it to chase, let it nap
+  or wake it up. Tap it for a head bump, double-tap its nose, hold a finger on it, shake the phone. It also yawns, grooms, pounces at flies, chats and begs for cuddles on its own.
 - **Make your own cat:** a random cat is rolled on first start. Change its fur, pattern, body, coat, ears, tail and
   eyes, and tune its personality with sliders (energy, playful, chatty, cuddly) and a favourite move it does twice as
   often.

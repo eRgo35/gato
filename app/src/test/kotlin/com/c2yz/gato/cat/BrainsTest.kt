@@ -139,4 +139,38 @@ class BrainsTest {
         assertEquals(null, Nature.decode("5.60"))
         assertEquals(null, Nature.decode(null))
     }
+
+    @Test fun touchesGetTheirAnswer() {
+        val h = Home()
+        assertEquals(Pose.BUMP, h.tap(onLeft = true).pose)
+        assertTrue(h.tap(onLeft = true).left)
+        assertEquals(Pose.SNEEZE, h.tap(false).boop().pose)
+        assertEquals(Pose.SLEEP, h.toggleNight().pose)
+        assertEquals("at night a tap only wakes it", Pose.SURPRISE, h.toggleNight().tap(false).pose)
+        assertEquals(Pose.DIZZY, h.shake().pose)
+    }
+
+    @Test fun holdingLastsUntilTheFingerLifts() {
+        val r = Random(1)
+        var h = Home().hold(onFace = false)
+        repeat(500) { h = h.step(r) }
+        assertEquals(Pose.KNEAD, h.pose)
+        h = h.release()
+        repeat(Home.RELEASE_TICKS + 1) { h = h.step(r) }
+        assertEquals(Pose.IDLE, h.pose)
+        assertEquals(Pose.SLOWBLINK, Home().hold(onFace = true).pose)
+    }
+
+    @Test fun napsOnTheChargerUntilUnpluggedOrTouched() {
+        val r = Random(1)
+        var h = Home().charger(true)
+        repeat(2000) { h = h.step(r) }
+        assertEquals(Pose.SLEEP, h.pose)
+        assertEquals(Pose.BUMP, h.tap(false).pose)
+        assertEquals(Pose.IDLE, h.charger(false).step(r).pose)
+        var o = Roam().charger(true)
+        repeat(2000) { o = o.step(r, 300) }
+        assertEquals(Pose.SLEEP, o.pose)
+        assertTrue(o.charger(false).step(r, 300).pose != Pose.SLEEP)
+    }
 }

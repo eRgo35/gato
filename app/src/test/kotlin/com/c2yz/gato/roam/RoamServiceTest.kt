@@ -5,6 +5,8 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.c2yz.gato.Prefs
 import com.c2yz.gato.Settings
+import com.c2yz.gato.ShakeCounter
+import com.c2yz.gato.purrSound
 import android.app.Notification
 import android.content.Intent
 import org.junit.Assert.assertEquals
@@ -61,5 +63,30 @@ class RoamServiceTest {
         assertFalse(Prefs.load(app).roam)
         assertTrue(shadowOf(service).isStoppedBySelf)
         controller.destroy()
+    }
+
+    @Test fun aThrownCatTurnsOnceAndLandsOnItsFeetOnScreen() {
+        for (vx in listOf(-6000f, -500f, 3000f)) for (vy in listOf(-3000f, 0f, 6000f)) {
+            val f = Fall(400f, 900f, vx, vy, gravity = 8000f, floor = 200f, right = 800f, top = 2000f)
+            var frames = 0
+            while (!f.step(1 / 60f)) { frames++; assertTrue(f.x in 0f..800f && f.y in 200f..2000f && frames < 600) }
+            assertEquals(200f, f.y)
+        }
+    }
+
+    @Test fun onlyRepeatedHardJoltsAreAShake() {
+        val s = ShakeCounter()
+        assertFalse(s.feel(3f, 1000))
+        assertFalse("one bump", s.feel(3f, 5000))
+        assertFalse(s.feel(1.2f, 5150))
+        assertFalse(s.feel(3f, 5200))
+        assertTrue(s.feel(3f, 5400))
+    }
+
+    @Test fun thePurrLoopsWithoutAClick() {
+        val p = purrSound()
+        assertTrue(p.maxOf { it.toInt() } > 10_000)
+        assertTrue(kotlin.math.abs(p.first().toInt()) < 200 && kotlin.math.abs(p.last().toInt()) < 200)
+        java.io.File("build/purr.raw").outputStream().use { o -> for (v in p) { o.write(v.toInt()); o.write(v.toInt() shr 8) } }
     }
 }

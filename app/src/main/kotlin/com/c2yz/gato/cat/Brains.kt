@@ -48,6 +48,12 @@ data class Nature(val energy: Int = 50, val play: Int = 50, val chat: Int = 50, 
     }
 }
 
+/** The poses in which it purrs. */
+val PURRING = setOf(Pose.PET, Pose.BUMP, Pose.KNEAD)
+
+const val SNEEZE_TICKS = 18
+const val DIZZY_TICKS = 28
+
 /** What the home-screen buttons start. */
 enum class Act { NONE, PET, FEED, PLAY }
 
@@ -114,6 +120,32 @@ data class Home(
     fun poke(): Home =
         copy(act = Act.NONE, night = false, pokeUntil = tick + POKE_TICKS, since = tick, target = null, dot = null, move = null)
 
+    /** One of the things it does when touched, shaken or put on the charger, for [ticks]. */
+    private fun play(p: Pose, ticks: Int) = copy(
+        act = Act.NONE, night = false, pokeUntil = -1, target = null, dot = null,
+        move = p, since = tick, moveUntil = if (ticks == FOREVER) FOREVER else tick + ticks,
+    )
+
+    /** A tap: it bumps its head into the finger and purrs. At night it only wakes up. */
+    fun tap(onLeft: Boolean, petTicks: Int = PET_TICKS): Home = if (night) poke() else play(Pose.BUMP, petTicks).copy(left = onLeft)
+
+    /** A second tap right after: a boop on the nose. */
+    fun boop(): Home = play(Pose.SNEEZE, SNEEZE_TICKS)
+
+    /** A finger held still: on its face it blinks slowly, anywhere else it kneads, until [release]. */
+    fun hold(onFace: Boolean): Home = if (night) this else play(if (onFace) Pose.SLOWBLINK else Pose.KNEAD, FOREVER)
+
+    fun release(): Home = if (move == Pose.SLOWBLINK || move == Pose.KNEAD) copy(moveUntil = tick + RELEASE_TICKS) else this
+
+    fun shake(): Home = play(Pose.DIZZY, DIZZY_TICKS)
+
+    /** On the charger it naps until it is touched or unplugged. */
+    fun charger(on: Boolean): Home = when {
+        on -> if (night || act != Act.NONE) this else play(Pose.SLEEP, FOREVER)
+        move == Pose.SLEEP && moveUntil == FOREVER -> copy(moveUntil = tick)
+        else -> this
+    }
+
     fun toggleNight(): Home = copy(night = !night, act = Act.NONE, pokeUntil = -1, target = null, dot = null, move = null)
 
     /** The red dot moved to [to] (an offset like [x]). */
@@ -159,6 +191,8 @@ data class Home(
         const val FEED_TICKS = 24
         const val PLAY_TICKS = 80
         const val POKE_TICKS = 12
+        const val RELEASE_TICKS = 8
+        const val FOREVER = Int.MAX_VALUE
     }
 }
 
@@ -176,26 +210,37 @@ data class Roam(
     val busy: Pose? = null,
     val busyUntil: Int = 0,
     val since: Int = 0,
-    val menu: Boolean = false,
+    /** Thrown, on its way down. */
+    val flying: Boolean = false,
     val dragging: Boolean = false,
 ) {
     val pose: Pose
         get() = when {
+            flying -> Pose.FLY
             dragging -> Pose.DRAG
             busy != null && tick < busyUntil -> busy
-            menu -> Pose.IDLE
             rest > 0 -> if (idle > 24) Pose.SLEEP else Pose.IDLE
             else -> Pose.WALK
         }
     val frame: Int get() = if (busy != null && tick < busyUntil) tick - since else tick
     val left: Boolean get() = dir < 0
 
-    fun react(p: Pose, ticks: Int) = copy(menu = false, busy = p, busyUntil = tick + ticks, since = tick)
+    fun react(p: Pose, ticks: Int) = copy(busy = p, busyUntil = if (ticks == Home.FOREVER) ticks else tick + ticks, since = tick)
+
+    /** Lets go of a finger that was held on it. */
+    fun release() = if (busy == Pose.SLOWBLINK || busy == Pose.KNEAD) copy(busyUntil = tick + Home.RELEASE_TICKS) else this
+
+    /** On the charger it naps until it is touched or unplugged. */
+    fun charger(on: Boolean) = when {
+        on -> react(Pose.SLEEP, Home.FOREVER)
+        busy == Pose.SLEEP -> copy(busyUntil = tick)
+        else -> this
+    }
 
     fun step(random: Random, width: Int, nature: Nature = Nature(), signature: String = ""): Roam {
         var s = copy(tick = tick + 1)
         if (s.busy != null && s.tick >= s.busyUntil) s = s.copy(busy = null, rest = 0, idle = 0)
-        if (s.menu || s.dragging || s.busy != null) return s
+        if (s.flying || s.dragging || s.busy != null) return s
         if (s.rest > 0) return s.copy(rest = s.rest - 1, idle = s.idle + 1)
         var nx = s.x + 3 * s.dir
         var d = s.dir

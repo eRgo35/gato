@@ -9,7 +9,6 @@ import androidx.compose.ui.test.performClick
 import com.c2yz.gato.Settings
 import com.c2yz.gato.cat.Act
 import com.c2yz.gato.cat.Home
-import com.c2yz.gato.roam.RoamCard
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -56,7 +55,8 @@ class ScreensTest {
 
     @Test fun settings() = shot("settings") { SettingsScreen(named, {}, {}, {}) }
 
-    @Test fun roamCard() = shot("roam_card") { RoamCard("Miso", above = true, { _, _ -> }, {}, {}) }
+    @Test @Config(qualifiers = "pl-w360dp-h780dp-xhdpi", fontScale = 1.3f)
+    fun onboardingPolishLargeText() = shot("onboarding_pl_font130") { OnboardingScreen(Settings(), {}, {}, {}) }
 
     @Test @Config(qualifiers = "pl-w320dp-h640dp-xhdpi")
     fun homeSmallPolish() = shot("home_small_pl") { HomeScreen(named, {}) }

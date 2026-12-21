@@ -10,7 +10,6 @@
     <string name="act_play">BAW SIĘ</string>
     <string name="act_nap">DRZEMKA</string>
     <string name="act_wake">POBUDKA</string>
-    <string name="act_hide">SCHOWAJ</string>
 
     <string name="say_idle">mrrp?</string>
     <string name="say_pet">mrrrrr</string>
@@ -19,11 +18,18 @@
     <string name="say_sleep">zzz…</string>
     <string name="say_surprise">!?</string>
 
-    <string name="hint_idle">Pogłaszcz go palcem. Stuknij, żeby się przywitać.</string>
+    <string name="hint_idle">Głaszcz go albo stuknij, a trąci cię głową.</string>
+    <string name="hint_idle_boop">Stuknij dwa razy: pstryk w nos!</string>
+    <string name="hint_idle_hold">Przytrzymaj palec na jego boku, a zacznie ugniatać.</string>
+    <string name="hint_idle_face">Przytrzymaj palec na pyszczku, a odmruga.</string>
+    <string name="hint_knead">Ugniata łapkami i mruczy.</string>
+    <string name="hint_sneeze">Pstryk! Prosto w nos.</string>
+    <string name="hint_slowblink">Mruga powoli. Ufa ci.</string>
+    <string name="hint_dizzy">Kręci mu się w głowie. Ostrożnie z telefonem!</string>
     <string name="hint_walk">Rozprostowuje łapki.</string>
-    <string name="hint_pet">Głaszcz dalej: kot mruczy, a telefon razem z nim.</string>
+    <string name="hint_pet">Głaszcz dalej: mruczy razem z telefonem.</string>
     <string name="hint_eat">Dziś rybka. Je przez kilka sekund.</string>
-    <string name="hint_play">Przesuwaj czerwoną kropkę, a kot ją goni.</string>
+    <string name="hint_play">Przesuwaj palcem gdziekolwiek: kot goni czerwoną kropkę.</string>
     <string name="hint_sleep">Drzemie. Stuknij POBUDKA albo go szturchnij.</string>
     <string name="hint_surprise">Bup!</string>
 
@@ -36,17 +42,14 @@
 
     <string name="settings_title">USTAWIENIA</string>
     <string name="roam_settings">Chodzi po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „%1$s spaceruje”.</string>
-    <string name="purr">Wibracje mruczenia</string>
-    <string name="purr_sub">Telefon cicho mruczy, gdy go głaszczesz.</string>
-    <string name="language">Język</string>
-    <string name="language_sub">Taki jak w telefonie: English albo Polski.</string>
-    <string name="footer">Gato 1.1 · działa offline, nic nie opuszcza telefonu</string>
+    <string name="purr">Mruczenie</string>
+    <string name="purr_sub">Telefon cicho mruczy i wibruje, gdy głaszczesz kota.</string>
 
     <string name="roam_channel">Spacery</string>
     <string name="roaming">%1$s spaceruje</string>
     <string name="roaming_sub">Stuknij, aby otworzyć Gato</string>
-    <string name="open_gato">Otwórz Gato</string>
 
+    <string name="say_sneeze">apsik!</string>
     <string name="say_yawn">*ziew*</string>
     <string name="hint_nap">Drzemie. Szturchnij go, żeby wstał.</string>
     <string name="hint_groom">Myje łapkę. Bardzo zajęty.</string>
@@ -116,7 +119,7 @@
         <item>Smoking</item>
         <item>Trikolor</item>
         <item>Syjam</item>
-        <item>Łatka na uchu</item>
+        <item>Łatka</item>
         <item>Śliniak</item>
     </string-array>
     <string-array name="gene_body">
@@ -124,8 +127,8 @@
         <item>Okrągły</item>
     </string-array>
     <string-array name="gene_coat">
-        <item>Krótka sierść</item>
-        <item>Długa sierść</item>
+        <item>Krótki włos</item>
+        <item>Długi włos</item>
     </string-array>
     <string-array name="gene_ears">
         <item>Spiczaste</item>
@@ -173,7 +176,7 @@
         <item>drzemki, ziewanie, spacery</item>
         <item>skoki, pościgi</item>
         <item>mruczanki</item>
-        <item>mruczenie, serduszka, proszenie</item>
+        <item>mruczenie, serca, prośby</item>
     </string-array>
     <string-array name="words_energy">
         <item>Często drzemie</item>

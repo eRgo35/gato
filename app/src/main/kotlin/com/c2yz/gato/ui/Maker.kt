@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -176,12 +178,12 @@ fun CatMaker(settings: Settings, setup: Boolean, onChange: (Settings) -> Unit) {
 
     Sticker(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(if (setup) R.string.maker_new else R.string.maker_yours), style = Type.label.copy(fontSize = 14.sp))
-                Spacer(Modifier.weight(1f))
+            Row {
+                Text(stringResource(if (setup) R.string.maker_new else R.string.maker_yours), style = Type.label.copy(fontSize = 14.sp), modifier = Modifier.alignByBaseline())
                 Text(
                     if (match >= 0) stringResource(R.string.dna_like, dna, presetLabels[match]) else dna,
-                    style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp),
+                    style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp, textAlign = TextAlign.End),
+                    modifier = Modifier.weight(1f).alignByBaseline().padding(start = 12.dp),
                 )
             }
 
@@ -202,10 +204,13 @@ fun CatMaker(settings: Settings, setup: Boolean, onChange: (Settings) -> Unit) {
                     left = sim.pose == Pose.WALK && sim.dir < 0,
                     toyDot = false,
                 )
+                val rollText = stringResource(R.string.roll)
+                val rollStyle = fitted(listOf(rollText), Type.button, 64.dp)
+                // A long name wraps instead of running under Roll.
                 Text(
                     stringResource(captionOf(sim.pose), name),
-                    style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp),
-                    modifier = Modifier.padding(8.dp).background(Color.White, RoundedCornerShape(10.dp))
+                    style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp, lineHeight = 18.sp),
+                    modifier = Modifier.padding(8.dp).widthIn(max = maxWidth - 134.dp).background(Color.White, RoundedCornerShape(10.dp))
                         .border(2.dp, Ink.ink, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp),
                 )
                 val rollLabel = stringResource(R.string.roll_label)
@@ -216,7 +221,7 @@ fun CatMaker(settings: Settings, setup: Boolean, onChange: (Settings) -> Unit) {
                 ) {
                     Row(Modifier.padding(start = 8.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.graphicsLayer { rotationZ = dice.value }) { LineIcon(Icons.dice, 22.dp) }
-                        Text(stringResource(R.string.roll), style = Type.button, modifier = Modifier.padding(start = 6.dp))
+                        Text(rollText, style = rollStyle, maxLines = 1, modifier = Modifier.padding(start = 6.dp))
                     }
                 }
             }
@@ -245,10 +250,12 @@ fun CatMaker(settings: Settings, setup: Boolean, onChange: (Settings) -> Unit) {
 @Composable
 private fun Section(title: String, value: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(title, style = Type.label.copy(fontSize = 14.sp))
-            Spacer(Modifier.weight(1f))
-            Text(value, style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp))
+        Row {
+            Text(title, style = Type.label.copy(fontSize = 14.sp), modifier = Modifier.alignByBaseline())
+            Text(
+                value, style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp, textAlign = TextAlign.End),
+                modifier = Modifier.weight(1f).alignByBaseline().padding(start = 12.dp),
+            )
         }
         content()
     }
@@ -258,8 +265,9 @@ private class Tile(val label: String, val genes: Genes, val on: Boolean)
 
 @Composable
 private fun Thumbs(tiles: List<Tile>, onPick: (Genes) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (row in tiles.chunked(4)) {
+    BoxWithConstraints {
+        val style = fitted(tiles.map { it.label }, Type.label.copy(fontSize = 12.sp, letterSpacing = 0.sp), (maxWidth - 12.dp) / 4 - 13.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { for (row in tiles.chunked(4)) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (t in row) {
                     Sticker(
@@ -269,13 +277,13 @@ private fun Thumbs(tiles: List<Tile>, onPick: (Genes) -> Unit) {
                     ) {
                         Column(Modifier.padding(top = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             PixelCat(Pose.IDLE, 0, t.genes, 1.8.dp, toyDot = false)
-                            Text(t.label, style = Type.label.copy(fontSize = 12.sp, letterSpacing = 0.sp), maxLines = 1)
+                            Text(t.label, style = style, maxLines = 1, softWrap = false)
                         }
                     }
                 }
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
             }
-        }
+        } }
     }
 }
 
@@ -343,10 +351,12 @@ private fun NatureTab(nature: Nature, move: String, onNature: (Nature) -> Unit, 
         )
         for (i in 0..3) {
             Column {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(traits[i], style = Type.strong)
-                    Spacer(Modifier.weight(1f))
-                    Text(effect[i], style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp))
+                Row {
+                    Text(traits[i], style = Type.strong, modifier = Modifier.alignByBaseline())
+                    Text(
+                        effect[i], style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp, textAlign = TextAlign.End),
+                        modifier = Modifier.weight(1f).alignByBaseline().padding(start = 12.dp),
+                    )
                 }
                 val state = remember { SliderState(nature[i].toFloat(), 19, 0f..100f) }
                 // Roll changes it from outside the slider.

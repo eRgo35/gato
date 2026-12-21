@@ -12,7 +12,6 @@
     <string name="act_play">PLAY</string>
     <string name="act_nap">NAP</string>
     <string name="act_wake">WAKE</string>
-    <string name="act_hide">HIDE</string>
 
     <string name="say_idle">mrrp?</string>
     <string name="say_pet">prrrrr</string>
@@ -21,11 +20,18 @@
     <string name="say_sleep">zzz…</string>
     <string name="say_surprise">!?</string>
 
-    <string name="hint_idle">Stroke it to pet. Tap to say hi.</string>
+    <string name="hint_idle">Stroke it, or tap it for a head bump.</string>
+    <string name="hint_idle_boop">Double-tap: boop!</string>
+    <string name="hint_idle_hold">Hold a finger on its side and it kneads.</string>
+    <string name="hint_idle_face">Hold a finger on its face and it blinks back.</string>
+    <string name="hint_knead">Making biscuits and purring.</string>
+    <string name="hint_sneeze">Boop! Right on the nose.</string>
+    <string name="hint_slowblink">A slow blink. It trusts you.</string>
+    <string name="hint_dizzy">Its head is spinning. Easy with the phone!</string>
     <string name="hint_walk">It is stretching its legs.</string>
     <string name="hint_pet">Keep stroking: it purrs and your phone purrs too.</string>
     <string name="hint_eat">Fish today. It eats for a few seconds.</string>
-    <string name="hint_play">Drag the red dot and the cat chases it.</string>
+    <string name="hint_play">Move a finger anywhere: the cat chases the red dot.</string>
     <string name="hint_sleep">Napping. Tap WAKE or poke it.</string>
     <string name="hint_surprise">Boop!</string>
 
@@ -38,17 +44,14 @@
 
     <string name="settings_title">SETTINGS</string>
     <string name="roam_settings">Walks over your other apps. Shows a small “%1$s is roaming” notification while out.</string>
-    <string name="purr">Purr vibration</string>
-    <string name="purr_sub">Your phone purrs softly while you pet it.</string>
-    <string name="language">Language</string>
-    <string name="language_sub">Follows your phone: English or Polski.</string>
-    <string name="footer">Gato 1.1 · works offline, nothing leaves your phone</string>
+    <string name="purr">Purring</string>
+    <string name="purr_sub">Your phone purrs and rumbles softly while you pet it.</string>
 
     <string name="roam_channel">Roaming</string>
     <string name="roaming">%1$s is roaming</string>
     <string name="roaming_sub">Tap to open Gato</string>
-    <string name="open_gato">Open Gato</string>
 
+    <string name="say_sneeze">achoo!</string>
     <string name="say_yawn">*yawn*</string>
     <string name="hint_nap">Napping. Poke it to wake it up.</string>
     <string name="hint_groom">Washing a paw. Very busy.</string>

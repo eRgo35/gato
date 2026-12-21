@@ -1,5 +1,12 @@
 package com.c2yz.gato.ui
 
+import com.c2yz.gato.cat.onFace
+import com.c2yz.gato.cat.PURRING
+import com.c2yz.gato.Senses
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
@@ -22,8 +29,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -58,17 +63,18 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -108,15 +114,21 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
         LaunchedEffect(lifecycle, reach, still, settings.nature, settings.genes.move) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val random = Random.Default
-                while (true) {
+                // It feels the phone only while it is on screen.
+                val senses = Senses(context, onShake = { home = home.shake() }, onCharger = { home = home.charger(it) })
+                senses.start()
+                try { while (true) {
                     delay(TICK_MS)
                     home = home.step(random, reach, wander = !still, nature = settings.nature, signature = settings.genes.move)
-                }
+                } } finally { senses.stop() }
             }
         }
-        val petting = home.pose == Pose.PET && settings.purr
-        LaunchedEffect(petting) {
-            while (petting) { purr.beat(); delay(Purr.PERIOD_MS) }
+        val petting = home.pose in PURRING && settings.purr
+        LaunchedEffect(petting, lifecycle) {
+            if (petting) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                purr.start()
+                try { while (true) { purr.beat(); delay(Purr.PERIOD_MS) } } finally { purr.stop() }
+            }
         }
 
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -125,7 +137,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    name.uppercase(), style = Type.title.copy(color = lerp(Ink.ink, Color.White, ((night - 0.8f) * 5f).coerceIn(0f, 1f))),
+                    name.uppercase(), style = fitted(listOf(name.uppercase()), Type.title, this@BoxWithConstraints.maxWidth - 100.dp).copy(color = lerp(Ink.ink, Color.White, ((night - 0.8f) * 5f).coerceIn(0f, 1f))),
                     maxLines = 1, modifier = Modifier.weight(1f),
                 )
                 Sticker(
@@ -138,7 +150,10 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
             CatStage(
                 home = home, night = night, settings = settings, name = name, px = px, catW = catW, catH = catH,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                onPoke = { home = home.poke() },
+                onTap = { home = home.tap(it, settings.nature.petTicks) },
+                onBoop = { home = home.boop() },
+                onHold = { home = home.hold(it) },
+                onRelease = { home = home.release() },
                 onStroke = { home = home.stroke() },
                 onDot = { home = home.moveDot(it) },
             )
@@ -148,19 +163,21 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
                 Triple(Act.FEED, Icons.feed, R.string.act_feed),
                 Triple(Act.PLAY, Icons.play, R.string.act_play),
             )
+            val labels = listOf(R.string.act_pet, R.string.act_feed, R.string.act_play, R.string.act_nap, R.string.act_wake).map { stringResource(it) }
+            val labelStyle = fitted(labels, Type.button, (this@BoxWithConstraints.maxWidth - 46.dp) / 4 - 20.dp)
             Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 for ((act, icon, label) in buttons) {
                     ActionButton(
-                        icon, stringResource(label), actColor(act), on = home.act == act && !home.night,
+                        icon, stringResource(label), labelStyle, actColor(act), on = home.act == act && !home.night,
                         modifier = Modifier.weight(1f),
                     ) { home = home.press(act, settings.nature.petTicks) }
                 }
                 ActionButton(
                     if (home.night) Icons.sun else Icons.moon,
-                    stringResource(if (home.night) R.string.act_wake else R.string.act_nap),
+                    stringResource(if (home.night) R.string.act_wake else R.string.act_nap), labelStyle,
                     Ink.nap, on = home.night, modifier = Modifier.weight(1f),
                 ) { home = home.toggleNight() }
             }
@@ -176,7 +193,7 @@ private fun actColor(a: Act) = when (a) {
 }
 
 @Composable
-private fun ActionButton(icon: ImageVector, label: String, color: Color, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun ActionButton(icon: ImageVector, label: String, labelStyle: TextStyle, color: Color, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Sticker(
         modifier.height(96.dp), selected = on, selectedColor = color, onClick = onClick,
         contentAlignment = Alignment.Center,
@@ -191,12 +208,7 @@ private fun ActionButton(icon: ImageVector, label: String, color: Color, on: Boo
                 translationY = -10.dp.toPx() * hop.value
                 rotationZ = -14f * hop.value
             }) { LineIcon(icon, 28.dp) }
-            // Long Polish labels shrink a little on narrow phones instead of being cut.
-            BasicText(
-                label, style = Type.button, maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = Type.button.fontSize),
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
+            Text(label, style = labelStyle, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -206,11 +218,15 @@ private fun ActionButton(icon: ImageVector, label: String, color: Color, on: Boo
 private fun CatStage(
     home: Home, night: Float, settings: Settings, name: String,
     px: Dp, catW: Dp, catH: Dp,
-    modifier: Modifier, onPoke: () -> Unit, onStroke: () -> Unit, onDot: (Int) -> Unit,
+    modifier: Modifier, onTap: (Boolean) -> Unit, onBoop: () -> Unit, onHold: (Boolean) -> Unit, onRelease: () -> Unit,
+    onStroke: () -> Unit, onDot: (Int) -> Unit,
 ) {
     val pose = home.pose
     val density = LocalDensity.current
-    val poke by rememberUpdatedState(onPoke)
+    val tap by rememberUpdatedState(onTap)
+    val boop by rememberUpdatedState(onBoop)
+    val hold by rememberUpdatedState(onHold)
+    val release by rememberUpdatedState(onRelease)
     val stroke by rememberUpdatedState(onStroke)
     val pokeLabel = stringResource(R.string.poke, name)
 
@@ -223,12 +239,23 @@ private fun CatStage(
                 .offset(catLeft, catTop)
                 .semantics {
                     contentDescription = pokeLabel
-                    onClick { poke(); true }
+                    onClick { tap(false); true }
                 }
-                .pointerInput(Unit) { detectTapGestures { poke() } }
+                .pointerInput(Unit) {
+                    var tapped = 0L
+                    detectTapGestures(
+                        onPress = { tryAwaitRelease(); release() },
+                        onLongPress = { hold(onFace(it.x / size.width * GRID_W, it.y / size.height * GRID_H)) },
+                        // The first tap answers at once; a quick second one turns it into a boop.
+                        onTap = {
+                            val now = SystemClock.uptimeMillis()
+                            if (now - tapped < 300) { tapped = 0; boop() } else { tapped = now; tap(it.x < size.width / 2) }
+                        },
+                    )
+                }
                 .pointerInput(Unit) { detectDragGestures { change, _ -> change.consume(); stroke() } },
         ) {
-            PixelCat(pose, home.frame, settings.genes, px, left = home.walking && home.left, toyDot = false)
+            PixelCat(pose, home.frame, settings.genes, px, left = (home.walking || pose == Pose.BUMP) && home.left, toyDot = false)
         }
 
         // Walking it says nothing; asleep the sprite draws its own Zs. Drawn over the cat.
@@ -242,8 +269,12 @@ private fun CatStage(
                     (scaleOut(tween(110), targetScale = 0.5f, transformOrigin = tail) + fadeOut(tween(110))) using
                     SizeTransform(clip = false)
             },
-            modifier = Modifier.offset(
-                x = (catLeft + catW * 0.53f).coerceAtMost(maxWidth - 150.dp),
+            // Asleep it speaks from the other ear, clear of the Zs. A wide bubble moves left until all of it is on screen.
+            modifier = Modifier.layout { measurable, limits ->
+                val p = measurable.measure(limits)
+                val x = (catLeft + catW * if (pose == Pose.SLEEP) 0.16f else 0.53f).roundToPx().coerceAtMost(limits.maxWidth - p.width - 8.dp.roundToPx())
+                layout(p.width, p.height) { p.place(x, 0) }
+            }.offset(
                 // The sprite's top rows are empty headroom: the tail lands by its ear.
                 // Playing it jumps up to 6 rows, so the bubble goes up with it.
                 y = catTop + px * (if (pose == Pose.PLAY || pose == Pose.POUNCE) 3 else 9) - 66.dp,
@@ -253,7 +284,7 @@ private fun CatStage(
 
         // A new hint bounces up in as the old one drops away.
         AnimatedContent(
-            hintFor(pose, home.night),
+            if (pose == Pose.IDLE) IDLE_HINTS[home.tick / 200 % IDLE_HINTS.size] else hintFor(pose, home.night),
             transitionSpec = {
                 (slideInVertically(pop()) { it / 2 } + fadeIn(tween(150))) togetherWith
                     (slideOutVertically(tween(120)) { -it / 3 } + fadeOut(tween(120)))
@@ -283,6 +314,22 @@ private fun CatStage(
             val stageW = with(density) { maxWidth.toPx() }
             val stageH = with(density) { maxHeight.toPx() }
             val edge = with(density) { 24.dp.toPx() }
+            // The finger may be anywhere on the stage: the dot jumps to just above it, where it can be seen.
+            Box(
+                Modifier.fillMaxSize().systemGestureExclusion().pointerInput(Unit) {
+                    awaitEachGesture {
+                        var at: Offset? = awaitFirstDown().position
+                        while (at != null) {
+                            dotX = at.x.coerceIn(edge, stageW - edge)
+                            dotY = (at.y - 36.dp.toPx()).coerceIn(edge, stageH - edge)
+                            onDot((dotX - centre - nose).toDp().value.roundToInt())
+                            val change = awaitPointerEvent().changes.first()
+                            change.consume()
+                            at = if (change.pressed) change.position else null
+                        }
+                    }
+                },
+            )
             val dotLabel = stringResource(R.string.red_dot)
             // It pops into view, and its glow keeps pulsing while it plays.
             val appear = remember { Animatable(0f) }
@@ -295,18 +342,8 @@ private fun CatStage(
                 Modifier
                     .offset { IntOffset(dotX.roundToInt() - 22.dp.roundToPx(), dotY.roundToInt() - 22.dp.roundToPx()) }
                     .size(44.dp)
-                    // Near the screen edge a drag would otherwise be taken as the back gesture.
-                    .systemGestureExclusion()
                     .graphicsLayer { scaleX = appear.value; scaleY = appear.value }
-                    .semantics { contentDescription = dotLabel }
-                    .pointerInput(Unit) {
-                        detectDragGestures { change, drag ->
-                            change.consume()
-                            dotX = (dotX + drag.x).coerceIn(edge, stageW - edge)
-                            dotY = (dotY + drag.y).coerceIn(edge, stageH - edge)
-                            onDot(with(density) { (dotX - centre - nose).toDp().value.roundToInt() })
-                        }
-                    },
+                    .semantics { contentDescription = dotLabel },
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
@@ -330,12 +367,21 @@ private fun sayFor(p: Pose) = when (p) {
     Pose.SURPRISE -> R.string.say_surprise
     Pose.SLEEP -> R.string.say_sleep
     Pose.YAWN -> R.string.say_yawn
-    Pose.WALK, Pose.GROOM, Pose.TALK, Pose.ASK -> null
+    Pose.BUMP, Pose.KNEAD -> R.string.say_pet
+    Pose.SNEEZE -> R.string.say_sneeze
+    Pose.WALK, Pose.GROOM, Pose.TALK, Pose.ASK, Pose.SLOWBLINK, Pose.DIZZY, Pose.FLY, Pose.LAND -> null
 }
+
+/** With nothing going on, the hints take turns telling what the cat likes. */
+private val IDLE_HINTS = listOf(R.string.hint_idle, R.string.hint_idle_boop, R.string.hint_idle_hold, R.string.hint_idle_face)
 
 private fun hintFor(p: Pose, night: Boolean) = when (p) {
     Pose.WALK -> R.string.hint_walk
-    Pose.PET -> R.string.hint_pet
+    Pose.PET, Pose.BUMP -> R.string.hint_pet
+    Pose.KNEAD -> R.string.hint_knead
+    Pose.SNEEZE -> R.string.hint_sneeze
+    Pose.SLOWBLINK -> R.string.hint_slowblink
+    Pose.DIZZY -> R.string.hint_dizzy
     Pose.EAT -> R.string.hint_eat
     Pose.PLAY -> R.string.hint_play
     Pose.SLEEP -> if (night) R.string.hint_sleep else R.string.hint_nap

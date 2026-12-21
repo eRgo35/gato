@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The Kotlin sprite must draw exactly what the design canvas (Cat.dc.html) draws. */
+/** The approved frames are kept in cat-golden.json: a change to the sprite must be meant, and that file updated with it. */
 class CatSpriteTest {
     private val golden: Map<String, String> by lazy {
         val text = javaClass.classLoader!!.getResource("cat-golden.json")!!.readText()
@@ -18,7 +18,7 @@ class CatSpriteTest {
     }
 
     @Test
-    fun matchesTheDesignFrameForFrame() {
+    fun drawsTheApprovedFrames() {
         assertTrue(golden.size > 100)
         for ((key, want) in golden) {
             val (pose, genes, t) = key.split("/")
@@ -33,6 +33,16 @@ class CatSpriteTest {
         val withDot = build(Pose.PLAY, 0, resolve(Genes()))
         val without = build(Pose.PLAY, 0, resolve(Genes()), toyDot = false)
         assertEquals(withDot.size - 2, without.size)
+    }
+
+    @Test
+    fun everythingStaysOnTheGrid() {
+        for (k in Genes.KEYS) for (v in Genes.OPTIONS.getValue(k)) for (b in listOf("slim", "round")) for (pose in Pose.entries) for (t in 0 until 32) {
+            val g = Genes().with("body", b).with(k, v)
+            for (r in build(pose, t, resolve(g))) {
+                assertTrue("$pose $g $t $r", r.x >= -1 && r.x + r.w <= GRID_W + 1 && r.y >= -1 && r.y + r.h <= GRID_H)
+            }
+        }
     }
 
     @Test

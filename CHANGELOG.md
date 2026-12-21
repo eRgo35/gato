@@ -7,8 +7,29 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Touches, in the app and on the roaming cat: tap for a head bump, double-tap to
+  boop its nose, hold its face for a slow blink, hold its side and it kneads.
+- Shake the phone and it gets dizzy; put it on the charger and it naps.
+- Throw the roaming cat: it turns over and lands on its feet.
+- A purring sound along with the vibration. It is silent when the phone is.
+
+### Changed
+
+- The red dot follows a finger anywhere on the screen.
+- The roaming cat has no menu any more, and no finger over it while dragged.
+- Clearer sprites: eating, grooming, begging and sleeping poses, closed eyes,
+  tails of round cats, and patterns that hardly showed on some furs.
+
+### Removed
+
+- The language note and the footer in Settings.
+
 ### Fixed
 
+- Labels fit their buttons and tiles in Polish, on narrow phones and with large
+  text.
 - The notification icon and the themed launcher icon show a cat with eyes and
   ears instead of a solid blob.
 

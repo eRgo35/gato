@@ -4,13 +4,12 @@ import kotlin.math.max
 import kotlin.random.Random
 
 // The cat lives on a 32 x 28 grid. Every pose is a function of the tick t (one tick = 125 ms, 8 fps).
-// Ported from the design canvas (Cat.dc.html); keep the two in step.
 
 const val GRID_W = 32
 const val GRID_H = 28
 const val TICK_MS = 125L
 
-enum class Pose { IDLE, WALK, PET, EAT, PLAY, SLEEP, SURPRISE, DRAG, GROOM, POUNCE, TALK, YAWN, ASK }
+enum class Pose { IDLE, WALK, PET, EAT, PLAY, SLEEP, SURPRISE, DRAG, GROOM, POUNCE, TALK, YAWN, ASK, BUMP, KNEAD, SNEEZE, SLOWBLINK, DIZZY, FLY, LAND }
 
 /** One filled cell run on the grid. Colour is 0xAARRGGBB. */
 data class Px(val x: Int, val y: Int, val w: Int, val h: Int, val color: Long)
@@ -20,6 +19,10 @@ private const val WHITE = 0xFFFFFFFFL
 private const val DARK = 0xFF34343FL
 private const val EARDARK = 0xFF2B2B33L
 private const val CREAM = 0xFFF3E6CFL
+/** The inside of an open mouth on dark fur, where ink would vanish. */
+private const val MAROON = 0xFF8E2A3FL
+/** The mouth line on a dark mask: full cream there looked like bared teeth. */
+private const val MASKMOUTH = 0xFFA88F7CL
 private const val POINTBASE = 0xFFF6E7CBL
 
 /** A base fur colour; its shade paints stripes and tips. Each fur carries its own face colours. */
@@ -110,8 +113,8 @@ fun preset(id: String?): Preset? = PRESETS.firstOrNull { it.id == id }
 /** What [build] needs to know about a cat: colours per part, shapes, extra body cells and markings. */
 class Look(
     val fur: Long, val earL: Long, val earR: Long, val paw: Long, val tail: Long, val tip: Long, val stripe: Long?,
-    val eye: Long, val mouth: Long, val gape: Long?, val inner: Long, val blush: Long, val nose: Long,
-    val ears: String, val tailKind: String, val body: List<IntArray>, val marks: List<Px>,
+    val eye: Long, val lid: Long, val mouth: Long, val gape: Long, val inner: Long, val blush: Long, val nose: Long,
+    val ears: String, val tailKind: String, val round: Boolean, val body: List<IntArray>, val marks: List<Px>,
 )
 
 private val ROUND = listOf(intArrayOf(6, 15, 20, 7), intArrayOf(7, 14, 18, 9))
@@ -126,7 +129,8 @@ fun resolve(g: Genes): Look {
     val f = FURS[g.fur] ?: FURS.getValue("ginger")
     val round = g.body == "round"
     var fur = f.fur; var earL = f.fur; var earR = f.fur; var paw = f.fur; var tail = f.fur; var tip = f.fur
-    var stripe: Long? = null; var mouth = f.mouth; var gape: Long? = null
+    val darkFur = f.mouth != INK
+    var stripe: Long? = null; var mouth = f.mouth; var gape = if (darkFur) MAROON else INK
     var mk: List<Px> = emptyList()
     val body = mutableListOf<IntArray>()
     if (round) body += ROUND
@@ -136,18 +140,21 @@ fun resolve(g: Genes): Look {
         "stripe" -> { stripe = f.shade; tip = f.shade }
         "tabby" -> {
             stripe = f.shade; tip = f.shade
-            val l = if (round) 6 else 7; val r = if (round) 24 else 23
+            // Inside the outline, and clear of the blush in row 19.
+            val l = if (round) 6 else 8; val r = if (round) 25 else 23
             mk = marks(
-                f.shade, intArrayOf(l, 16, 2, 1), intArrayOf(l, 19, 2, 1), intArrayOf(r, 16, 2, 1),
-                intArrayOf(r, 19, 2, 1), intArrayOf(l + 1, 22, 2, 1), intArrayOf(r - 1, 22, 2, 1),
+                f.shade, intArrayOf(l, 16, 2, 1), intArrayOf(r - 1, 16, 2, 1), intArrayOf(l, 21, 3, 1),
+                intArrayOf(r - 2, 21, 3, 1), intArrayOf(8, 23, 2, 1), intArrayOf(22, 23, 2, 1),
             )
         }
         "tux" -> {
-            paw = WHITE; mouth = INK
-            mk = marks(WHITE, intArrayOf(15, 12, 2, 4), intArrayOf(14, 16, 4, 2), intArrayOf(13, 18, 6, 6), intArrayOf(12, 20, 8, 4))
+            // A white cat gets a grey shirt front, or it would have none.
+            val shirt = if (g.fur == "snow") f.shade else WHITE
+            paw = shirt; mouth = INK; gape = INK
+            mk = marks(shirt, intArrayOf(15, 12, 2, 4), intArrayOf(14, 16, 4, 2), intArrayOf(13, 18, 6, 6), intArrayOf(12, 20, 8, 4))
         }
         "calico" -> {
-            fur = WHITE; paw = WHITE; earL = f.fur; earR = DARK; tail = f.fur; tip = DARK; mouth = INK
+            fur = WHITE; paw = WHITE; earL = f.fur; earR = DARK; tail = f.fur; tip = DARK; mouth = INK; gape = INK
             mk = listOf(
                 Px(8, 12, 6, 3, f.fur), Px(8, 15, 2, 3, f.fur), Px(19, 12, 5, 2, DARK), Px(21, 14, 3, 1, DARK),
                 Px(8, 21, 3, 3, DARK), Px(20, 20, 4, 4, f.fur), Px(22, 19, 2, 1, f.fur),
@@ -158,18 +165,21 @@ fun resolve(g: Genes): Look {
             val light = g.fur == "snow" || g.fur == "cream" || g.fur == "caramel"
             val pt = if (light) f.shade else f.fur
             val base = if (g.fur == "snow") WHITE else POINTBASE
-            fur = base; earL = pt; earR = pt; paw = pt; tail = pt; tip = f.shade; mouth = base; gape = INK
-            mk = marks(pt, intArrayOf(14, 17, 4, 1), intArrayOf(13, 18, 6, 4), intArrayOf(14, 22, 4, 1))
+            fur = base; earL = pt; earR = pt; paw = pt; tail = pt; tip = f.shade; mouth = if (darkFur) MASKMOUTH else INK
+            mk = marks(pt, intArrayOf(14, 17, 4, 1), intArrayOf(13, 18, 6, 1), intArrayOf(12, 19, 8, 3), intArrayOf(13, 22, 6, 1))
         }
-        "earspot" -> { earL = EARDARK; tip = EARDARK }
+        "earspot" -> { val spot = if (darkFur) CREAM else EARDARK; earL = spot; tip = spot }
         "bib" -> {
-            tip = CREAM
-            mk = marks(CREAM, intArrayOf(12, 21, 8, 3), intArrayOf(13, 20, 1, 1), intArrayOf(15, 20, 2, 1), intArrayOf(18, 20, 1, 1))
+            val bib = if (g.fur == "cream") WHITE else CREAM
+            tip = bib; mouth = INK; gape = INK
+            mk = marks(bib, intArrayOf(13, 19, 6, 1), intArrayOf(12, 20, 8, 4))
         }
     }
     return Look(
-        fur, earL, earR, paw, tail, tip, stripe, EYES[g.eyes] ?: INK, mouth, gape, f.inner, f.blush, f.nose,
-        g.ears, g.tail, body, mk,
+        fur, earL, earR, paw, tail, tip, stripe, EYES[g.eyes] ?: INK,
+        // Closed eyes are lines on the fur, so they take the colour that shows on it, not the eye colour.
+        if (fur == f.fur) f.mouth else INK, mouth, gape, f.inner, f.blush, f.nose,
+        g.ears, g.tail, round, body, mk,
     )
 }
 
@@ -182,12 +192,24 @@ private val TAILS: Map<String, List<IntArray>> = mapOf(
     "up" to listOf(intArrayOf(24, 19, 2, 2), intArrayOf(25, 14, 2, 5), intArrayOf(25, 12, 2, 2)),
     "upB" to listOf(intArrayOf(24, 19, 2, 2), intArrayOf(25, 14, 2, 5), intArrayOf(26, 12, 2, 2)),
     "hang" to listOf(intArrayOf(24, 20, 2, 2), intArrayOf(25, 22, 2, 3), intArrayOf(25, 25, 2, 2)),
-    "wrap" to listOf(intArrayOf(24, 23, 4, 2), intArrayOf(27, 21, 2, 2)),
+    "wrap" to listOf(intArrayOf(24, 22, 4, 2), intArrayOf(27, 20, 2, 2)),
 )
 
-/** The same tails for other kinds: bushy is one cell thicker, stub is a pom-pom where the tail starts. */
-private fun tailOf(kind: String, key: String): List<IntArray> {
-    val t = TAILS.getValue(key)
+/**
+ * The same tails for other kinds: bushy is one cell thicker, stub is a pom-pom where the tail starts.
+ * On a [round] body they sit further out, as far as the grid allows, so the belly does not hide them.
+ */
+private fun tailOf(kind: String, key: String, round: Boolean): List<IntArray> {
+    val up = key.startsWith("up") || key == "hang"
+    val out = when {
+        !round || key == "wrap" -> 0
+        kind == "stub" -> 2
+        kind == "bushy" -> if (up) 1 else 0
+        else -> if (up) 2 else 1
+    } * if (key.startsWith("walk")) -1 else 1
+    // Curled up asleep, a bushy tail grows upwards: below it is the floor.
+    val lift = if (kind == "bushy" && key == "wrap") 1 else 0
+    val t = TAILS.getValue(key).map { (x, y, w, h) -> intArrayOf(x + out, y - lift, w, h) }
     return when (kind) {
         "bushy" -> t.mapIndexed { i, (x, y, w, h) ->
             if (i == t.lastIndex) intArrayOf(x - 1, y - 1, w + 2, h + 1) else intArrayOf(x, y, w + 1, h + 1)
@@ -210,8 +232,8 @@ private val EARS: Map<String, Pair<List<IntArray>, List<IntArray>>> = run {
 }
 
 private val HEART = listOf("XX.XX", "XXXXX", ".XXX.", "..X..")
-private val ZED = listOf("XXXX", "..X.", ".X..", "XXXX")
-private val NOTE = listOf(".XXX", ".X.X", ".X..", "XX..", "XX..")
+private val ZED = listOf("XXXXX", "...X.", "..X..", ".X...", "XXXXX")
+private val NOTE = listOf(".XXXX", ".X..X", ".X..X", "XX.XX", "XX.XX")
 
 private fun runs(rows: List<String>, x0: Int, y0: Int): List<IntArray> {
     val out = mutableListOf<IntArray>()
@@ -228,8 +250,8 @@ private fun runs(rows: List<String>, x0: Int, y0: Int): List<IntArray> {
     return out
 }
 
-enum class Eyes { OPEN, BLINK, HAPPY, CLOSED, WIDE }
-enum class Mouth { W, OPEN, O, YAWN, NONE }
+enum class Eyes { OPEN, BLINK, HAPPY, CLOSED, WIDE, HALF, DIZZY }
+enum class Mouth { W, OPEN, O, YAWN }
 enum class Shadow { FULL, SMALL, WIDE, NONE }
 
 sealed interface Extra {
@@ -237,11 +259,12 @@ sealed interface Extra {
     data class Zed(val x: Int, val y: Int) : Extra
     data class Note(val x: Int, val y: Int) : Extra
     data class Bang(val x: Int, val y: Int) : Extra
-    data class Finger(val x: Int) : Extra
     data class Crumb(val x: Int, val y: Int) : Extra
     data class Dot(val x: Int, val y: Int) : Extra
-    data class Paw(val x: Int, val y: Int) : Extra
-    data class Tongue(val x: Int, val y: Int) : Extra
+    /** A raised front paw; [arm] is the foreleg under it as (x, y, w, h), if it shows. */
+    data class Paw(val x: Int, val y: Int, val arm: List<Int>? = null) : Extra
+    data class Star(val x: Int, val y: Int) : Extra
+    data class Drop(val x: Int, val y: Int) : Extra
     data class Fly(val x: Int, val y: Int) : Extra
     data object Bowl : Extra
 }
@@ -250,7 +273,7 @@ data class Spec(
     var dx: Int = 0, var dy: Int = 0, var sq: Int = 0,
     var legs: IntArray = intArrayOf(2, 2, 2, 2),
     var eyes: Eyes = Eyes.OPEN, var look: Int = 0, var mouth: Mouth = Mouth.W,
-    var tail: String = "wag0", var blush: Int = 1, var shadow: Shadow = Shadow.FULL,
+    var belly: Int = 0, var tail: String = "wag0", var blush: Int = 1, var shadow: Shadow = Shadow.FULL,
     val extras: MutableList<Extra> = mutableListOf(),
 )
 
@@ -273,13 +296,14 @@ fun spec(pose: Pose, t: Int): Spec {
             s.extras += Extra.Heart(26 - if (b > 5) 1 else 0, 11 - b)
         }
         Pose.EAT -> {
-            s.dy = 1; s.legs = intArrayOf(1, 1, 1, 1); s.eyes = Eyes.BLINK
-            s.mouth = if ((t / 2) % 2 == 1) Mouth.OPEN else Mouth.W
+            // Dips to the bowl for a bite, comes up to chew.
+            s.eyes = Eyes.BLINK
+            if ((t / 2) % 2 == 1) { s.mouth = Mouth.OPEN; s.dy = 1; s.legs = intArrayOf(1, 1, 1, 1) }
             s.tail = listOf("wag0", "wag1", "wag0", "wag2")[(t / 4) % 4]
             s.extras += Extra.Bowl
             if (s.mouth == Mouth.OPEN) {
-                s.extras += Extra.Crumb(11 + t % 3, 20 - t % 2)
-                s.extras += Extra.Crumb(21 - t % 3, 19)
+                s.extras += Extra.Crumb(11 + t % 3, 22 - t % 2)
+                s.extras += Extra.Crumb(21 - t % 3, 21)
             }
         }
         Pose.PLAY -> {
@@ -303,8 +327,8 @@ fun spec(pose: Pose, t: Int): Spec {
             s.legs = intArrayOf(0, 0, 0, 0); s.dy = 2; s.sq = 3 - (t / 12) % 2
             s.eyes = Eyes.CLOSED; s.tail = "wrap"; s.shadow = Shadow.WIDE
             val a = t % 32; val b = (t + 16) % 32
-            if (a < 20) s.extras += Extra.Zed(24 + a / 7, 13 - a / 2)
-            if (b < 20) s.extras += Extra.Zed(24 + b / 7, 13 - b / 2)
+            if (a < 20) s.extras += Extra.Zed(24 + a / 7, 11 - a / 2)
+            if (b < 20) s.extras += Extra.Zed(24 + b / 7, 11 - b / 2)
         }
         Pose.SURPRISE -> {
             val f = t % 12
@@ -314,13 +338,12 @@ fun spec(pose: Pose, t: Int): Spec {
                 f == 2 -> { s.dy = -1; s.legs = intArrayOf(2, 3, 2, 3) }
                 f == 3 -> s.sq = 1
             }
-            if (f < 8) s.extras += Extra.Bang(27, 4)
+            if (f < 8) s.extras += Extra.Bang(27, 2)
         }
         Pose.DRAG -> {
             s.sq = -1; s.dy = -3; s.legs = intArrayOf(4, 3, 3, 4); s.eyes = Eyes.WIDE; s.mouth = Mouth.O
             s.tail = "hang"; s.shadow = Shadow.NONE
             s.dx = intArrayOf(0, 1, 0, -1)[(t / 3) % 4]
-            s.extras += Extra.Finger(14 + s.dx)
         }
         Pose.GROOM -> {
             // Licks a raised front paw, now and then wipes it over its ear.
@@ -328,12 +351,13 @@ fun spec(pose: Pose, t: Int): Spec {
             s.legs = intArrayOf(2, 0, 2, 2); s.eyes = Eyes.CLOSED; s.tail = listOf("wag0", "wag1")[(t / 6) % 2]
             if (f < 16) {
                 val up = f % 4 < 2
-                s.extras += Extra.Paw(12, if (up) 19 else 20)
-                if (up) s.extras += Extra.Tongue(15, 21)
-                s.mouth = Mouth.NONE
+                val y = if (up) 20 else 21
+                s.extras += Extra.Paw(10, y, listOf(10, y + 2, 3, 23 - y))
+                if (up) s.mouth = Mouth.OPEN
             } else {
                 s.sq = 1; s.look = -1
-                s.extras += Extra.Paw(10, if (f < 20) 12 else 13)
+                val y = if (f % 4 < 2) 12 else 13
+                s.extras += Extra.Paw(8, y, listOf(7, y + 2, 2, 22 - y))
             }
         }
         Pose.POUNCE -> {
@@ -381,12 +405,69 @@ fun spec(pose: Pose, t: Int): Spec {
             // Sits up on its back legs, front paws tucked, big hopeful eyes.
             val f = t % 16
             val b = if (f % 8 < 4) 0 else -1
-            s.dy = -2 + b; s.legs = intArrayOf(4 - b, 0, 0, 4 - b); s.eyes = if (f == 12) Eyes.BLINK else Eyes.WIDE
+            s.dy = -2 + b; s.belly = 2 - b; s.legs = intArrayOf(4 - b, 0, 0, 4 - b); s.eyes = if (f == 12) Eyes.BLINK else Eyes.WIDE
             s.mouth = Mouth.O; s.blush = 2
             s.tail = listOf("wag0", "wag1", "wag0", "wag2")[(t / 3) % 4]
-            s.extras += Extra.Paw(11, 22 + s.dy)
-            s.extras += Extra.Paw(18, 22 + s.dy)
+            s.extras += Extra.Paw(11, 24 + s.dy)
+            s.extras += Extra.Paw(18, 24 + s.dy)
             if (f < 10) s.extras += Extra.Heart(25, 6 - f / 3)
+        }
+        Pose.BUMP -> {
+            // Two pushes of its head into the finger (drawn to the right, mirrored for the left), then it purrs on.
+            if (t >= 12) return spec(Pose.PET, t)
+            s.eyes = Eyes.HAPPY; s.blush = 2; s.look = 1; s.tail = "walkA"
+            s.dx = intArrayOf(1, 3, 4, 3, 1, 0)[t % 6]
+            if (s.dx > 2) s.sq = 1
+        }
+        Pose.KNEAD -> {
+            // Making biscuits: the front paws push in turn while it purrs.
+            val first = (t / 3) % 2 == 0
+            s.eyes = Eyes.HAPPY; s.blush = 2; s.sq = if (t % 3 == 0) 1 else 0
+            s.legs = intArrayOf(2, 0, 0, 2)
+            s.tail = listOf("wag1", "wag0", "wag2", "wag0")[(t / 4) % 4]
+            val a = if (first) 22 else 24; val b = if (first) 24 else 22
+            s.extras += Extra.Paw(11, a); s.extras += Extra.Paw(18, b)
+            val h = t % 16
+            if (h < 12) s.extras += Extra.Heart(1, 13 - h / 2)
+        }
+        Pose.SNEEZE -> {
+            // Booped on the nose: it stares, winds up and sneezes.
+            when {
+                t < 3 -> { s.eyes = Eyes.WIDE; s.sq = 1 }
+                t < 8 -> { s.eyes = Eyes.CLOSED; s.mouth = Mouth.O; s.sq = -1; s.dy = -1; s.legs = intArrayOf(3, 3, 3, 3); s.tail = "up" }
+                t < 11 -> {
+                    s.eyes = Eyes.CLOSED; s.mouth = Mouth.OPEN; s.sq = 2; s.tail = "upB"
+                    val d = t - 8
+                    s.extras += Extra.Drop(12 - d, 22 + d); s.extras += Extra.Drop(20 + d, 22 + d)
+                    s.extras += Extra.Drop(10 - d, 21); s.extras += Extra.Drop(22 + d, 21)
+                }
+                else -> { s.eyes = if (t % 6 < 3) Eyes.BLINK else Eyes.OPEN; s.blush = 2 }
+            }
+        }
+        Pose.SLOWBLINK -> {
+            // A cat's "I trust you": the eyes sink shut, stay so, and open again.
+            val f = t % 20
+            s.eyes = when { f < 3 -> Eyes.OPEN; f < 6 -> Eyes.HALF; f < 12 -> Eyes.BLINK; f < 15 -> Eyes.HALF; else -> Eyes.OPEN }
+            s.blush = 2; s.tail = listOf("wag0", "wag1")[(t / 10) % 2]
+            if (f >= 12) s.extras += Extra.Heart(26, 8 - (f - 12) / 2)
+        }
+        Pose.DIZZY -> {
+            s.eyes = Eyes.DIZZY; s.mouth = Mouth.O; s.tail = if ((t / 2) % 2 == 0) "wag1" else "wag2"
+            s.dx = intArrayOf(0, 1, 1, 0, -1, -1)[(t / 2) % 6]; s.sq = (t / 3) % 2
+            // Two stars circle over its head.
+            for (k in 0..1) {
+                val a = (t + k * 6) % 12
+                s.extras += Extra.Star(intArrayOf(6, 8, 11, 14, 17, 20, 22, 20, 17, 14, 11, 8)[a], intArrayOf(5, 4, 3, 3, 3, 4, 5, 6, 7, 7, 7, 6)[a])
+            }
+        }
+        Pose.FLY -> {
+            s.legs = intArrayOf(3, 3, 3, 3); s.dy = -2; s.eyes = Eyes.WIDE; s.mouth = Mouth.O
+            s.tail = if (t % 2 == 0) "up" else "upB"; s.shadow = Shadow.NONE
+        }
+        Pose.LAND -> {
+            // On its feet, of course.
+            if (t < 3) { s.sq = 3 - t; s.dy = 1; s.legs = intArrayOf(1, 1, 1, 1); s.eyes = Eyes.WIDE }
+            else { s.eyes = Eyes.HAPPY; s.blush = 2; s.mouth = if (t < 8) Mouth.OPEN else Mouth.W }
         }
         Pose.IDLE -> {
             s.sq = (t / 8) % 2
@@ -420,14 +501,17 @@ fun build(pose: Pose, t: Int, c: Look, toyDot: Boolean = true): List<Px> {
         Shadow.WIDE -> under += Px(8, 26, 18, 1, 0x29000000)
         Shadow.NONE -> {}
     }
-    val tail = tailOf(c.tailKind, s.tail)
+    val tail = tailOf(c.tailKind, s.tail, c.round)
+    // A round body overlaps its tail: drawn first, on its own, the tail keeps its outline.
+    val back = mutableListOf<Px>()
     tail.forEachIndexed { i, r ->
-        solid += Px(r[0] + s.dx, r[1] + s.dy, r[2], r[3], if (i == tail.lastIndex) c.tip else c.tail)
+        (if (c.round) back else solid) += Px(r[0] + s.dx, r[1] + s.dy, r[2], r[3], if (i == tail.lastIndex) c.tip else c.tail)
     }
     intArrayOf(9, 12, 18, 21).forEachIndexed { i, lx ->
         if (s.legs[i] > 0) solid += Px(lx + s.dx, 24 + s.dy, 2, s.legs[i], c.paw)
     }
     solid += Px(8 + s.dx, 12 + sq + s.dy, 16, 12 - sq, c.fur)
+    if (s.belly > 0) solid += Px(9 + s.dx, 24 + s.dy, 14, s.belly, c.fur)
     // Extra body cells keep to the body: rows under the squash only.
     for ((x, y, w, h) in c.body) {
         val y0 = max(y, 12 + sq)
@@ -455,62 +539,77 @@ fun build(pose: Pose, t: Int, c: Look, toyDot: Boolean = true): List<Px> {
     for (ex in intArrayOf(11, 19)) {
         val x = ex + l
         when (s.eyes) {
-            Eyes.OPEN -> { t(x, 16, 2, 3, c.eye); t(x, 16, 1, 1, WHITE) }
-            Eyes.BLINK -> t(x, 18, 2, 1, c.eye)
-            Eyes.HAPPY -> { t(x - 1, 17, 1, 1, c.eye); t(x, 16, 2, 1, c.eye); t(x + 2, 17, 1, 1, c.eye) }
-            Eyes.CLOSED -> { t(x - 1, 17, 1, 1, c.eye); t(x, 18, 2, 1, c.eye); t(x + 2, 17, 1, 1, c.eye) }
-            Eyes.WIDE -> { t(x, 15, 2, 4, c.eye); t(x, 15, 1, 2, WHITE) }
+            Eyes.OPEN -> { 
+                t(x, 16, 2, 3, c.eye); t(x, 16, 1, 1, WHITE)
+                // Black eyes on dark fur get a second glint, or they vanish.
+                if (c.eye == INK && c.lid != INK) t(x + 1, 18, 1, 1, c.lid)
+            }
+            Eyes.BLINK -> t(x, 18, 2, 1, c.lid)
+            Eyes.HAPPY -> { t(x - 1, 17, 1, 1, c.lid); t(x, 16, 2, 1, c.lid); t(x + 2, 17, 1, 1, c.lid) }
+            Eyes.CLOSED -> { t(x - 1, 17, 1, 1, c.lid); t(x, 18, 2, 1, c.lid); t(x + 2, 17, 1, 1, c.lid) }
+            Eyes.HALF -> { t(x, 17, 2, 2, c.eye); t(x, 17, 2, 1, c.lid) }
+            Eyes.DIZZY -> {
+                val x0 = if (ex == 11) x else x - 1
+                t(x0, 15, 1, 1, c.lid); t(x0 + 2, 15, 1, 1, c.lid); t(x0 + 1, 16, 1, 1, c.lid)
+                t(x0, 17, 1, 1, c.lid); t(x0 + 2, 17, 1, 1, c.lid)
+            }
+            Eyes.WIDE -> { t(x, 15, 2, 4, c.eye); t(x, 15, 1, 2, WHITE); if (c.eye == INK && c.lid != INK) t(x + 1, 18, 1, 1, c.lid) }
         }
     }
     val bw = if (s.blush == 2) 3 else 2
     t(10 - bw + l + 1, 19, bw, 1, c.blush); t(21 + l, 19, bw, 1, c.blush)
     t(15 + l, 19, 2, 1, c.nose)
-    val gape = c.gape ?: c.mouth
     when (s.mouth) {
         Mouth.W -> {
             t(13 + l, 20, 1, 1, c.mouth); t(14 + l, 21, 1, 1, c.mouth); t(15 + l, 20, 2, 1, c.mouth)
             t(17 + l, 21, 1, 1, c.mouth); t(18 + l, 20, 1, 1, c.mouth)
         }
-        Mouth.OPEN -> { t(14 + l, 20, 4, 2, gape); t(15 + l, 21, 2, 1, 0xFFFF6F91) }
-        Mouth.O -> t(15 + l, 20, 2, 2, gape)
-        Mouth.YAWN -> { t(14, 20, 4, 3, gape); t(15, 21, 2, 2, 0xFFFF6F91) }
-        Mouth.NONE -> {}
+        Mouth.OPEN -> { t(14 + l, 20, 4, 2, c.gape); t(15 + l, 21, 2, 1, 0xFFFF6F91) }
+        Mouth.O -> t(15 + l, 20, 2, 2, c.gape)
+        Mouth.YAWN -> { t(14, 20, 4, 3, c.gape); t(15, 21, 2, 2, 0xFFFF6F91) }
     }
 
     for (e in s.extras) when (e) {
         is Extra.Heart -> over += Triple(0xFFFF5C8A, runs(HEART, e.x, e.y), false)
-        is Extra.Zed -> over += Triple(WHITE, runs(ZED, e.x, e.y), false)
-        is Extra.Note -> over += Triple(0xFFFFD23F, runs(NOTE, e.x, e.y), false)
+        is Extra.Zed -> {
+            // On a solid ink tile: outlining the thin diagonal alone made an hourglass of it.
+            over += Triple(INK, listOf(intArrayOf(e.x, e.y, 5, 5)), false)
+            over += Triple(WHITE, runs(ZED, e.x, e.y), true)
+        }
+        is Extra.Note -> over += Triple(WHITE, runs(NOTE, e.x, e.y), false)
         is Extra.Bang -> { top += Px(e.x, e.y, 2, 4, INK); top += Px(e.x, e.y + 5, 2, 2, INK) }
-        is Extra.Finger -> over += Triple(0xFFFFD7B5, listOf(intArrayOf(e.x, 0, 4, 9), intArrayOf(e.x + 1, 9, 2, 1)), false)
         is Extra.Crumb -> top += Px(e.x, e.y, 1, 1, 0xFFA0522D)
         is Extra.Dot -> if (toyDot) {
-            under += Px(e.x - 1, e.y - 1, 4, 4, 0x55FF2D2D)
-            under += Px(e.x, e.y, 2, 2, 0xFFFF2D2D)
+            top += Px(e.x - 1, e.y - 1, 4, 4, 0x55FF2D2D)
+            top += Px(e.x, e.y, 2, 2, 0xFFFF2D2D)
         }
         is Extra.Paw -> {
-            over += Triple(c.paw, listOf(intArrayOf(e.x + s.dx, e.y, 3, 2)), false)
+            val paw = listOf(intArrayOf(e.x + s.dx, e.y, 3, 2)) + listOfNotNull(e.arm?.let { (x, y, w, h) -> intArrayOf(x + s.dx, y, w, h) })
+            over += Triple(c.paw, paw, false)
             over += Triple(c.inner, listOf(intArrayOf(e.x + s.dx + 1, e.y + 1, 1, 1)), true)
         }
-        is Extra.Tongue -> over += Triple(0xFFFF6F91, listOf(intArrayOf(e.x + s.dx, e.y + s.dy, 2, 1)), true)
+        is Extra.Star -> over += Triple(WHITE, listOf(intArrayOf(e.x + 1, e.y, 1, 3), intArrayOf(e.x, e.y + 1, 3, 1)), false)
+        is Extra.Drop -> top += Px(e.x, e.y, 1, 1, 0xFF5BC0EB)
         is Extra.Fly -> {
             top += Px(e.x, e.y, 2, 2, INK)
-            top += Px(e.x - 1, e.y - 1, 1, 1, 0xFFCFE8FF)
-            top += Px(e.x + 2, e.y - 1, 1, 1, 0xFFCFE8FF)
+            top += Px(e.x - 1, e.y - 1, 1, 1, 0xFF8FC7F0)
+            top += Px(e.x + 2, e.y - 1, 1, 1, 0xFF8FC7F0)
         }
         Extra.Bowl -> {
-            over += Triple(0xFF5BC0EB, listOf(intArrayOf(8, 22, 16, 1), intArrayOf(9, 23, 14, 3)), false)
-            over += Triple(0xFFA0522D, listOf(intArrayOf(11, 21, 2, 1), intArrayOf(15, 21, 2, 1), intArrayOf(19, 21, 2, 1)), true)
+            over += Triple(0xFF5BC0EB, listOf(intArrayOf(9, 24, 14, 1), intArrayOf(10, 25, 12, 1)), false)
+            over += Triple(0xFFA0522D, listOf(intArrayOf(11, 23, 2, 1), intArrayOf(15, 23, 2, 1), intArrayOf(19, 23, 2, 1)), true)
         }
     }
 
     val out = ArrayList<Px>(under.size + solid.size * 3 + top.size + 32)
     out += under
-    for (r in solid) {
-        out += Px(r.x - 1, r.y, r.w + 2, r.h, INK)
-        out += Px(r.x, r.y - 1, r.w, r.h + 2, INK)
+    for (layer in listOf(back, solid)) {
+        for (r in layer) {
+            out += Px(r.x - 1, r.y, r.w + 2, r.h, INK)
+            out += Px(r.x, r.y - 1, r.w, r.h + 2, INK)
+        }
+        out += layer
     }
-    out += solid
     out += top
     for ((fill, rects, bare) in over) {
         if (!bare) for (r in rects) {
@@ -521,3 +620,6 @@ fun build(pose: Pose, t: Int, c: Look, toyDot: Boolean = true): List<Px> {
     }
     return out
 }
+
+/** Whether the grid cell ([x], [y]) is on its face, from the eyes to the mouth. */
+fun onFace(x: Float, y: Float) = x in 9f..23f && y in 14f..22f

@@ -141,16 +141,6 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> Unit, onRoam: (Bo
             }
         }
 
-        Sticker(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text(stringResource(R.string.language), style = Type.strong)
-                Text(stringResource(R.string.language_sub), style = Type.body.copy(fontSize = 14.sp))
-            }
-        }
-
-        Text(
-            stringResource(R.string.footer), style = Type.body.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp),
-        )
+        Spacer(Modifier.height(8.dp))
     }
 }

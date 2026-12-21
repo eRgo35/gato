@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -100,6 +102,23 @@ object Type {
     val label = TextStyle(fontFamily = Baloo, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = 0.04.em, color = Ink.ink)
     val strong = TextStyle(fontFamily = Baloo, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = Ink.ink)
     val button = TextStyle(fontFamily = Baloo, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = Ink.ink)
+}
+
+/**
+ * [style], shrunk just enough that the longest of [labels] fits [width] on one line. A row of
+ * buttons takes its style from here, so its labels all share one size.
+ */
+@Composable
+fun fitted(labels: List<String>, style: TextStyle, width: Dp): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(labels, style, width, density) {
+        with(density) {
+            val widest = labels.maxOf { measurer.measure(it, style, softWrap = false).size.width }
+            val room = width.toPx()
+            if (widest <= room) style else style.copy(fontSize = (style.fontSize.toPx() * room / widest * 0.98f).toSp())
+        }
+    }
 }
 
 /**
