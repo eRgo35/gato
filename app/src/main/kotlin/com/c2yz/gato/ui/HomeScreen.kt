@@ -1,5 +1,22 @@
 package com.c2yz.gato.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -19,6 +36,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +52,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -73,12 +94,16 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
     val purr = remember { Purr(context) }
     val name = settings.displayName(stringResource(R.string.default_name))
 
-    BoxWithConstraints(Modifier.fillMaxSize().paper(home.night)) {
+    // Nap floods the screen with night from the nap button; wake pulls it back in.
+    val night by animateFloatAsState(if (home.night) 1f else 0f, tween(650), label = "night")
+
+    BoxWithConstraints(Modifier.fillMaxSize().paper(night)) {
         // One grid cell: 10 dp on a normal phone, smaller on narrow ones.
         val px = minOf(10.dp, (maxWidth - 48.dp) / GRID_W)
         val catW = px * GRID_W
         val catH = px * GRID_H
-        val reach = (((maxWidth - catW) / 2).value.toInt() + 40) / 10 * 10
+        // How far she walks from the centre: her tail (2 cells in from the sprite's edge) stays on screen.
+        val reach = ((maxWidth - catW) / 2 + px * 2).value.toInt().coerceAtLeast(0) / 10 * 10
 
         LaunchedEffect(lifecycle, reach, still) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -100,7 +125,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    name.uppercase(), style = Type.title.copy(color = if (home.night) Color.White else Ink.ink),
+                    name.uppercase(), style = Type.title.copy(color = lerp(Ink.ink, Color.White, ((night - 0.8f) * 5f).coerceIn(0f, 1f))),
                     maxLines = 1, modifier = Modifier.weight(1f),
                 )
                 Sticker(
@@ -111,7 +136,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
             }
 
             CatStage(
-                home = home, settings = settings, name = name, px = px, catW = catW, catH = catH,
+                home = home, night = night, settings = settings, name = name, px = px, catW = catW, catH = catH,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 onPoke = { home = home.poke() },
                 onStroke = { home = home.stroke() },
@@ -156,8 +181,16 @@ private fun ActionButton(icon: ImageVector, label: String, color: Color, on: Boo
         modifier.height(96.dp), selected = on, selectedColor = color, onClick = onClick,
         contentAlignment = Alignment.Center,
     ) {
+        // Switched on, the icon hops and wiggles.
+        val hop = remember { Animatable(0f) }
+        LaunchedEffect(on) {
+            if (on) { hop.snapTo(1f); hop.animateTo(0f, spring(dampingRatio = 0.25f, stiffness = 300f)) }
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            LineIcon(icon, 28.dp)
+            Box(Modifier.graphicsLayer {
+                translationY = -10.dp.toPx() * hop.value
+                rotationZ = -14f * hop.value
+            }) { LineIcon(icon, 28.dp) }
             // Long Polish labels shrink a little on narrow phones instead of being cut.
             BasicText(
                 label, style = Type.button, maxLines = 1,
@@ -171,7 +204,7 @@ private fun ActionButton(icon: ImageVector, label: String, color: Color, on: Boo
 /** The middle of the screen: the cat, her speech bubble, the hint and, in PLAY, the red dot. */
 @Composable
 private fun CatStage(
-    home: Home, settings: Settings, name: String,
+    home: Home, night: Float, settings: Settings, name: String,
     px: Dp, catW: Dp, catH: Dp,
     modifier: Modifier, onPoke: () -> Unit, onStroke: () -> Unit, onDot: (Int) -> Unit,
 ) {
@@ -184,18 +217,6 @@ private fun CatStage(
     BoxWithConstraints(modifier) {
         val catTop = ((maxHeight - catH) * 0.55f).coerceAtLeast(56.dp)
         val catLeft = (maxWidth - catW) / 2 + home.x.dp
-
-        // Walking she says nothing; asleep the sprite draws its own Zs.
-        if (pose != Pose.WALK && pose != Pose.SLEEP) {
-            SpeechBubble(
-                text = stringResource(sayFor(pose)),
-                modifier = Modifier.offset(
-                    x = (catLeft + catW * 0.53f).coerceAtMost(maxWidth - 150.dp),
-                    // The sprite's top rows are empty headroom: the tail lands by her ear.
-                    y = catTop + px * 9 - 66.dp,
-                ),
-            )
-        }
 
         Box(
             Modifier
@@ -210,11 +231,42 @@ private fun CatStage(
             PixelCat(pose, home.frame, settings.coat, px, left = home.walking && home.left, toyDot = false)
         }
 
-        Text(
-            stringResource(hintFor(pose)),
-            style = Type.body.copy(color = if (home.night) Ink.nightText else Ink.ink, textAlign = TextAlign.Center),
+        // Walking she says nothing; asleep the sprite draws its own Zs. Drawn over the cat.
+        // The bubble pops out from its tail, and pops again when she says something new.
+        val say = if (pose != Pose.WALK && pose != Pose.SLEEP) sayFor(pose) else null
+        AnimatedContent(
+            say,
+            transitionSpec = {
+                val tail = TransformOrigin(0.1f, 1f)
+                (scaleIn(pop(), initialScale = 0.2f, transformOrigin = tail) + fadeIn(tween(90))) togetherWith
+                    (scaleOut(tween(110), targetScale = 0.5f, transformOrigin = tail) + fadeOut(tween(110))) using
+                    SizeTransform(clip = false)
+            },
+            modifier = Modifier.offset(
+                x = (catLeft + catW * 0.53f).coerceAtMost(maxWidth - 150.dp),
+                // The sprite's top rows are empty headroom: the tail lands by her ear.
+                // Playing she jumps up to 6 rows, so the bubble goes up with her.
+                y = catTop + px * (if (pose == Pose.PLAY) 3 else 9) - 66.dp,
+            ),
+            label = "bubble",
+        ) { res -> if (res != null) SpeechBubble(stringResource(res)) }
+
+        // A new hint bounces up in as the old one drops away.
+        AnimatedContent(
+            hintFor(pose),
+            transitionSpec = {
+                (slideInVertically(pop()) { it / 2 } + fadeIn(tween(150))) togetherWith
+                    (slideOutVertically(tween(120)) { -it / 3 } + fadeOut(tween(120)))
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp).offset(y = catTop + catH + 14.dp),
-        )
+            label = "hint",
+        ) { res ->
+            Text(
+                stringResource(res),
+                style = Type.body.copy(color = lerp(Ink.ink, Ink.nightText, ((night - 0.4f) * 5f).coerceIn(0f, 1f)), textAlign = TextAlign.Center),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         if (home.act == Act.PLAY) {
             // The dot starts in front of her nose; she chases it wherever it is dragged.
@@ -223,30 +275,46 @@ private fun CatStage(
             val centre = with(density) { (maxWidth / 2).toPx() }
             if (dotX.isNaN()) {
                 with(density) {
-                    dotX = (catLeft + catW + 12.dp).toPx().coerceAtMost((maxWidth - 24.dp).toPx())
+                    dotX = (catLeft + catW + 12.dp).toPx().coerceAtMost((maxWidth - 56.dp).toPx())
                     dotY = (catTop + px * 24).toPx()
                 }
             }
             val nose = with(density) { (catW * 0.3f).toPx() }
             val stageW = with(density) { maxWidth.toPx() }
             val stageH = with(density) { maxHeight.toPx() }
+            val edge = with(density) { 24.dp.toPx() }
             val dotLabel = stringResource(R.string.red_dot)
+            // It pops into view, and its glow keeps pulsing while she plays.
+            val appear = remember { Animatable(0f) }
+            LaunchedEffect(Unit) { appear.animateTo(1f, pop()) }
+            // Read only while drawing, so the pulse does not recompose the stage every frame.
+            val glow = if (reducedMotion()) remember { mutableFloatStateOf(1f) } else rememberInfiniteTransition(label = "glow").animateFloat(
+                0.8f, 1.35f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "glow",
+            )
             Box(
                 Modifier
                     .offset { IntOffset(dotX.roundToInt() - 22.dp.roundToPx(), dotY.roundToInt() - 22.dp.roundToPx()) }
                     .size(44.dp)
+                    // Near the screen edge a drag would otherwise be taken as the back gesture.
+                    .systemGestureExclusion()
+                    .graphicsLayer { scaleX = appear.value; scaleY = appear.value }
                     .semantics { contentDescription = dotLabel }
                     .pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
-                            dotX = (dotX + drag.x).coerceIn(0f, stageW)
-                            dotY = (dotY + drag.y).coerceIn(0f, stageH)
+                            dotX = (dotX + drag.x).coerceIn(edge, stageW - edge)
+                            dotY = (dotY + drag.y).coerceIn(edge, stageH - edge)
                             onDot(with(density) { (dotX - centre - nose).toDp().value.roundToInt() })
                         }
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(30.dp).background(Ink.laser.copy(alpha = 0.3f), CircleShape))
+                Box(
+                    Modifier
+                        .size(30.dp)
+                        .graphicsLayer { scaleX = glow.value; scaleY = glow.value; alpha = 1.6f - glow.value }
+                        .background(Ink.laser.copy(alpha = 0.3f), CircleShape),
+                )
                 Box(Modifier.size(16.dp).background(Ink.laser, CircleShape).border(2.dp, Ink.ink, CircleShape))
             }
         }

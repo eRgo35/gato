@@ -10,6 +10,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.unit.IntOffset
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
@@ -20,6 +32,7 @@ import com.c2yz.gato.roam.RoamService
 import com.c2yz.gato.ui.HomeScreen
 import com.c2yz.gato.ui.OnboardingScreen
 import com.c2yz.gato.ui.SettingsScreen
+import com.c2yz.gato.ui.pop
 
 class MainActivity : ComponentActivity() {
     private var settings by mutableStateOf(Settings())
@@ -44,14 +57,42 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val s = settings
-            when {
-                !s.onboarded -> OnboardingScreen(s, ::update, onRoam) { update(s.copy(onboarded = true)) }
-                inSettings -> {
-                    BackHandler { inSettings = false }
-                    SettingsScreen(s, ::update, onRoam) { inSettings = false }
-                }
-                else -> HomeScreen(s, onSettings = { inSettings = true })
+            val screen = when {
+                !s.onboarded -> Screen.ONBOARDING
+                inSettings -> Screen.SETTINGS
+                else -> Screen.HOME
             }
+            AnimatedContent(screen, transitionSpec = { moveBetween(initialState, targetState) }, label = "screen") {
+                when (it) {
+                    Screen.ONBOARDING -> OnboardingScreen(s, ::update, onRoam) { update(s.copy(onboarded = true)) }
+                    Screen.SETTINGS -> {
+                        BackHandler { inSettings = false }
+                        SettingsScreen(s, ::update, onRoam) { inSettings = false }
+                    }
+                    Screen.HOME -> HomeScreen(s, onSettings = { inSettings = true })
+                }
+            }
+        }
+    }
+
+    private enum class Screen { ONBOARDING, HOME, SETTINGS }
+
+    /**
+     * Settings slides in over home like a sheet of stickers and bounces to a stop; back slides it
+     * away again. Leaving onboarding, home pops up from the middle.
+     */
+    private fun moveBetween(from: Screen, to: Screen): ContentTransform {
+        val sheet = spring<IntOffset>(dampingRatio = 0.72f, stiffness = 420f)
+        return when {
+            to == Screen.SETTINGS ->
+                slideInHorizontally(sheet) { it } togetherWith
+                    (slideOutHorizontally(tween(260)) { -it / 4 } + fadeOut(tween(260), 0.6f))
+            from == Screen.SETTINGS ->
+                ((slideInHorizontally(tween(260)) { -it / 4 } + fadeIn(tween(260), 0.6f)) togetherWith
+                    slideOutHorizontally(tween(240)) { it }).apply { targetContentZIndex = -1f }
+            else ->
+                (scaleIn(pop(), initialScale = 0.7f) + fadeIn(tween(160))) togetherWith
+                    (scaleOut(tween(200), targetScale = 1.15f) + fadeOut(tween(200)))
         }
     }
 

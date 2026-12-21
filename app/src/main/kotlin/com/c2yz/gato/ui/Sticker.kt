@@ -1,6 +1,12 @@
 package com.c2yz.gato.ui
 
 import android.provider.Settings
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,22 +30,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -50,6 +64,7 @@ import com.c2yz.gato.cat.GRID_W
 import com.c2yz.gato.cat.Pose
 import com.c2yz.gato.cat.build
 import kotlin.math.floor
+import kotlin.math.hypot
 
 // The sticker look: yellow dotted paper, thick ink outlines, hard offset shadows.
 object Ink {
@@ -86,6 +101,12 @@ object Type {
     val button = TextStyle(fontFamily = Baloo, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = Ink.ink)
 }
 
+/**
+ * The one motion of the app: a quick spring that overshoots, like a sticker slapped down.
+ * With animations off in the phone's settings, Compose finishes it at once.
+ */
+fun <T> pop() = spring<T>(dampingRatio = 0.45f, stiffness = 550f)
+
 /** True when the phone asks for no animations: the cat then holds still. */
 @Composable
 fun reducedMotion(): Boolean {
@@ -119,27 +140,41 @@ fun PixelCat(
     }
 }
 
-/** Yellow paper with a dot grid, or the night version. */
-fun Modifier.paper(night: Boolean = false): Modifier = background(if (night) Ink.night else Ink.paper).drawBehind {
+/**
+ * Yellow paper with a dot grid. [night] from 0 to 1 floods it with the night paper in a circle that
+ * grows from the bottom right corner, where the nap button is.
+ */
+fun Modifier.paper(night: Float = 0f): Modifier = drawBehind {
+    if (night < 1f) dottedPaper(Ink.paper, Ink.paperDots)
+    if (night >= 1f) dottedPaper(Ink.night, Ink.nightDots)
+    else if (night > 0f) {
+        val flood = Path().apply { addOval(Rect(Offset(size.width, size.height), night * hypot(size.width, size.height))) }
+        clipPath(flood) { dottedPaper(Ink.night, Ink.nightDots) }
+    }
+}
+
+private fun DrawScope.dottedPaper(color: Color, dots: Color) {
+    drawRect(color)
     val step = 26.dp.toPx()
     val r = 2.dp.toPx()
-    val c = if (night) Ink.nightDots else Ink.paperDots
     var y = step / 2
     while (y < size.height) {
         var x = step / 2
-        while (x < size.width) { drawCircle(c, r, Offset(x, y)); x += step }
+        while (x < size.width) { drawCircle(dots, r, Offset(x, y)); x += step }
         y += step
     }
 }
 
 private fun Modifier.hardShadow(radius: Dp, depth: Dp) = drawBehind {
     val d = depth.toPx()
-    drawRoundRect(Ink.ink, Offset(d, d), size, CornerRadius(radius.toPx()))
+    if (d > 0f) drawRoundRect(Ink.ink, Offset(d, d), size, CornerRadius(radius.toPx()))
 }
 
 /**
  * A sticker: white (or [color]) card with an ink outline and hard shadow. When [onClick] is set it
- * presses down into its shadow; [selected] keeps it pressed and fills it with [selectedColor].
+ * presses down into its shadow and springs back up; [selected] keeps it pressed and fills it with
+ * [selectedColor].
+ * [label] is the spoken name of an icon-only sticker.
  */
 @Composable
 fun Sticker(
@@ -159,23 +194,32 @@ fun Sticker(
     val pressed by source.collectIsPressedAsState()
     val down = selected || (onClick != null && pressed)
     val shape = RoundedCornerShape(radius)
-    val fill = when {
-        selected -> selectedColor
-        pressed && onClick != null && selectedColor != color -> selectedColor
-        else -> color
-    }
+    val fill by animateColorAsState(
+        when {
+            selected -> selectedColor
+            pressed && onClick != null && selectedColor != color -> selectedColor
+            else -> color
+        },
+        tween(120), label = "fill",
+    )
+    // Down fast, back up with a bounce past the rest position.
+    val push by animateDpAsState(
+        if (down) depth else 0.dp,
+        if (down) spring(stiffness = Spring.StiffnessHigh) else pop(), label = "push",
+    )
     // propagateMinConstraints: a sticker given a size by its caller fills it.
     Box(modifier.padding(end = depth, bottom = depth), propagateMinConstraints = true) {
         Box(
             Modifier
-                .offset(if (down) depth else 0.dp, if (down) depth else 0.dp)
-                .then(if (down) Modifier else Modifier.hardShadow(radius, depth))
+                .offset { IntOffset(push.roundToPx(), push.roundToPx()) }
+                .hardShadow(radius, depth - push)
                 .background(fill, shape)
                 .border(3.dp, Ink.ink, shape)
                 .then(
-                    if (onClick != null) Modifier.clickable(source, null, role = role, onClickLabel = label, onClick = onClick)
+                    if (onClick != null) Modifier.clickable(source, null, role = role, onClick = onClick)
                     else Modifier,
-                ),
+                )
+                .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
             contentAlignment = contentAlignment,
             content = content,
         )
@@ -185,17 +229,19 @@ fun Sticker(
 /** The chunky on/off switch. */
 @Composable
 fun StickerSwitch(checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val on by animateFloatAsState(if (checked) 1f else 0f, pop(), label = "switch")
     Box(
         modifier
             .size(62.dp, 38.dp)
-            .background(if (checked) Ink.play else Ink.off, CircleShape)
+            .background(lerp(Ink.off, Ink.play, on.coerceIn(0f, 1f)), CircleShape)
             .border(3.dp, Ink.ink, CircleShape)
             .toggleable(checked, role = Role.Switch, onValueChange = onChange),
     ) {
         Box(
             Modifier
-                .align(if (checked) Alignment.CenterEnd else Alignment.CenterStart)
-                .padding(horizontal = 4.dp)
+                .align(Alignment.CenterStart)
+                // The knob travels the 62 dp track less its 26 dp size and two 4 dp margins.
+                .offset { IntOffset((4.dp + 28.dp * on).roundToPx(), 0) }
                 .size(26.dp)
                 .background(Color.White, CircleShape)
                 .border(3.dp, Ink.ink, CircleShape),

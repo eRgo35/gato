@@ -28,13 +28,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
@@ -230,8 +236,9 @@ class RoamService : Service() {
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
         ).apply {
-            x = (catParams.x + dp(CAT_W) / 2 - cardW / 2).coerceIn(0, (widthPx - cardW).coerceAtLeast(0))
-            y = catParams.y + dp(CAT_H) + dp(4)
+            // The window has a clear margin round the card, for its pop: the card itself lands where it did.
+            x = (catParams.x + dp(CAT_W) / 2 - cardW / 2).coerceIn(0, (widthPx - cardW).coerceAtLeast(0)) - dp(CARD_POP)
+            y = catParams.y + dp(CAT_H) + dp(4) - dp(CARD_POP)
         }
         val v = ComposeView(this).apply {
             owner.attach(this)
@@ -277,10 +284,21 @@ class RoamService : Service() {
     }
 }
 
-/** The card that opens when you tap the roaming cat. */
+/** The card that opens when you tap the roaming cat. It pops out of her, top first. */
 @Composable
 fun RoamCard(name: String, onAct: (Pose, Int) -> Unit, onHide: () -> Unit, onOpen: () -> Unit) {
-    Sticker(Modifier.width(CARD_W.dp)) {
+    val grow = remember { Animatable(0.6f) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 550f)) }
+    Sticker(
+        Modifier
+            .padding(CARD_POP.dp)
+            .graphicsLayer {
+                scaleX = grow.value; scaleY = grow.value
+                alpha = ((grow.value - 0.6f) * 4f).coerceIn(0f, 1f)
+                transformOrigin = TransformOrigin(0.5f, 0f)
+            }
+            .width(CARD_W.dp),
+    ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(name.uppercase(), style = Type.bubble.copy(fontSize = 20.sp), modifier = Modifier.padding(start = 4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -327,6 +345,7 @@ private fun CardButton(icon: ImageVector, label: String, color: Color, modifier:
 }
 
 private const val CARD_W = 300
+private const val CARD_POP = 16
 
 /** What a ComposeView needs to live in a window that has no activity. */
 private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
