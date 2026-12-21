@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.time.Duration
 
-/** The roaming service starts in the foreground, walks her for a while and stops cleanly. */
+/** The roaming service starts in the foreground, walks the cat for a while and stops cleanly. */
 @RunWith(RobolectricTestRunner::class)
 class RoamServiceTest {
     @Test fun startsWalksAndStops() {
@@ -30,7 +30,7 @@ class RoamServiceTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
         val nm = app.getSystemService(NotificationManager::class.java)
         assertEquals("roam", nm.getNotificationChannel("roam").id)
-        // Gato in front hides her; leaving it brings her back. Neither may crash.
+        // Gato in front hides it; leaving Gato brings it back. Neither may crash.
         RoamService.appVisible = true
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         RoamService.appVisible = false

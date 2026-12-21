@@ -9,9 +9,9 @@ import kotlin.random.Random
 /** Everything the app remembers. Kept on the device only. */
 data class Settings(
     val name: String = "",
-    /** Her look and favourite move. */
+    /** Its look and favourite move. */
     val genes: Genes = Genes(),
-    /** Her personality sliders. */
+    /** Its personality sliders. */
     val nature: Nature = Nature(),
     val roam: Boolean = false,
     val purr: Boolean = true,
@@ -38,7 +38,7 @@ object Prefs {
             roamY = p.getInt("roamY", 72),
         )
         if (stored != null) return s
-        // 1.0 kept one of three coats: she stays that cat. A new install starts from a random cat.
+        // 1.0 kept one of three coats: it stays that cat. A new install starts from a random cat.
         val old = preset(p.getString("coat", null)?.lowercase())
         val first = if (old != null) s.copy(genes = old.genes, nature = old.nature)
         else s.copy(genes = Genes.random(Random.Default), nature = Nature.random(Random.Default))

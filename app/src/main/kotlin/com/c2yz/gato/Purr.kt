@@ -6,7 +6,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
-/** A soft rumble, about twice a second, while she is being petted. */
+/** A soft rumble, about twice a second, while it is being petted. */
 class Purr(ctx: Context) {
     private val vibrator: Vibrator? =
         if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator

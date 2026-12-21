@@ -6,17 +6,17 @@ import kotlin.random.Random
 
 /**
  * The four personality sliders, 0..100 each: energy (sleepy..hyper), play (lazy..hunter),
- * chat (quiet..talker) and cuddle (aloof..lap cat). They pick what she does between walks.
+ * chat (quiet..talker) and cuddle (aloof..lap cat). They pick what it does between walks.
  */
 data class Nature(val energy: Int = 50, val play: Int = 50, val chat: Int = 50, val cuddle: Int = 50) {
     operator fun get(i: Int) = when (i) { 0 -> energy; 1 -> play; 2 -> chat; else -> cuddle }
     fun with(i: Int, v: Int) = when (i) { 0 -> copy(energy = v); 1 -> copy(play = v); 2 -> copy(chat = v); else -> copy(cuddle = v) }
     fun encode() = "$energy.$play.$chat.$cuddle"
 
-    /** How long a pet makes her purr: cuddly cats purr longer. */
+    /** How long a pet makes it purr: cuddly cats purr longer. */
     val petTicks: Int get() = (24 * (0.6 + cuddle / 100.0)).roundToInt()
 
-    /** What she does next: WALK, or one of her moves; [signature] (her favourite move gene) counts double. */
+    /** What it does next: WALK, or one of its moves; [signature] (its favourite move gene) counts double. */
     fun pickMove(random: Random, signature: String): Pose {
         val w = listOf(
             Pose.WALK to 10 + energy * 0.6, Pose.YAWN to (100 - energy) * 0.25, Pose.SLEEP to (100 - energy) * 0.15,
@@ -52,8 +52,8 @@ data class Nature(val energy: Int = 50, val play: Int = 50, val chat: Int = 50, 
 enum class Act { NONE, PET, FEED, PLAY }
 
 /**
- * The home-screen cat, one value per tick (125 ms). x is her offset from the screen centre in dp,
- * moved in steps of 10. Every action interrupts whatever she was doing.
+ * The home-screen cat, one value per tick (125 ms). x is its offset from the screen centre in dp,
+ * moved in steps of 10. Every action interrupts whatever it was doing.
  */
 data class Home(
     val tick: Int = 0,
@@ -68,7 +68,7 @@ data class Home(
     val pokeUntil: Int = -1,
     /** In PLAY: where the red dot is, as an offset like [x]; null until it is dragged. */
     val dot: Int? = null,
-    /** One of her own moves (yawn, groom, a nap...), chosen by her nature, until [moveUntil]. */
+    /** One of its own moves (yawn, groom, a nap...), chosen by its nature, until [moveUntil]. */
     val move: Pose? = null,
     val moveUntil: Int = 0,
 ) {
@@ -106,7 +106,7 @@ data class Home(
         Act.NONE -> copy(act = Act.NONE)
     }
 
-    /** A finger sliding over her: keeps purring as long as the stroking goes on. */
+    /** A finger sliding over it: keeps purring as long as the stroking goes on. */
     fun stroke(): Home =
         if (act == Act.PET && !night) copy(until = maxOf(until, tick + STROKE_TICKS))
         else start(Act.PET, STROKE_TICKS)
@@ -120,8 +120,8 @@ data class Home(
     fun moveDot(to: Int): Home = if (act != Act.PLAY) this else copy(dot = to, until = tick + PLAY_TICKS)
 
     /**
-     * One tick. [reach] is how far from the centre she may walk; [wander] = false (reduced motion)
-     * keeps her in place. Between walks her [nature] picks her moves; [signature] is her favourite.
+     * One tick. [reach] is how far from the centre it may walk; [wander] = false (reduced motion)
+     * keeps it in place. Between walks its [nature] picks its moves; [signature] is its favourite.
      */
     fun step(random: Random, reach: Int = 80, wander: Boolean = true, nature: Nature = Nature(), signature: String = ""): Home {
         var s = copy(tick = tick + 1)
@@ -163,9 +163,9 @@ data class Home(
 }
 
 /**
- * The roaming cat on top of other apps. x is her left edge in dp along the bottom of the screen.
- * She walks 3 dp a tick, turns at the edges and now and then stops: to sit (and, sitting long enough, nap)
- * or to do one of her moves. Sleepy natures stop more often.
+ * The roaming cat on top of other apps. x is its left edge in dp along the bottom of the screen.
+ * It walks 3 dp a tick, turns at the edges and now and then stops: to sit (and, sitting long enough, nap)
+ * or to do one of its moves. Sleepy natures stop more often.
  */
 data class Roam(
     val tick: Int = 0,

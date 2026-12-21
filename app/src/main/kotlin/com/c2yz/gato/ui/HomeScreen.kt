@@ -102,7 +102,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
         val px = minOf(10.dp, (maxWidth - 48.dp) / GRID_W)
         val catW = px * GRID_W
         val catH = px * GRID_H
-        // How far she walks from the centre: her tail (2 cells in from the sprite's edge) stays on screen.
+        // How far it walks from the centre: its tail (2 cells in from the sprite's edge) stays on screen.
         val reach = ((maxWidth - catW) / 2 + px * 2).value.toInt().coerceAtLeast(0) / 10 * 10
 
         LaunchedEffect(lifecycle, reach, still, settings.nature, settings.genes.move) {
@@ -201,7 +201,7 @@ private fun ActionButton(icon: ImageVector, label: String, color: Color, on: Boo
     }
 }
 
-/** The middle of the screen: the cat, her speech bubble, the hint and, in PLAY, the red dot. */
+/** The middle of the screen: the cat, its speech bubble, the hint and, in PLAY, the red dot. */
 @Composable
 private fun CatStage(
     home: Home, night: Float, settings: Settings, name: String,
@@ -231,8 +231,8 @@ private fun CatStage(
             PixelCat(pose, home.frame, settings.genes, px, left = home.walking && home.left, toyDot = false)
         }
 
-        // Walking she says nothing; asleep the sprite draws its own Zs. Drawn over the cat.
-        // The bubble pops out from its tail, and pops again when she says something new.
+        // Walking it says nothing; asleep the sprite draws its own Zs. Drawn over the cat.
+        // The bubble pops out from its tail, and pops again when it says something new.
         val say = sayFor(pose)
         AnimatedContent(
             say,
@@ -244,8 +244,8 @@ private fun CatStage(
             },
             modifier = Modifier.offset(
                 x = (catLeft + catW * 0.53f).coerceAtMost(maxWidth - 150.dp),
-                // The sprite's top rows are empty headroom: the tail lands by her ear.
-                // Playing she jumps up to 6 rows, so the bubble goes up with her.
+                // The sprite's top rows are empty headroom: the tail lands by its ear.
+                // Playing it jumps up to 6 rows, so the bubble goes up with it.
                 y = catTop + px * (if (pose == Pose.PLAY || pose == Pose.POUNCE) 3 else 9) - 66.dp,
             ),
             label = "bubble",
@@ -269,7 +269,7 @@ private fun CatStage(
         }
 
         if (home.act == Act.PLAY) {
-            // The dot starts in front of her nose; she chases it wherever it is dragged.
+            // The dot starts in front of its nose; the cat chases it wherever it is dragged.
             var dotX by remember { mutableFloatStateOf(Float.NaN) }
             var dotY by remember { mutableFloatStateOf(Float.NaN) }
             val centre = with(density) { (maxWidth / 2).toPx() }
@@ -284,7 +284,7 @@ private fun CatStage(
             val stageH = with(density) { maxHeight.toPx() }
             val edge = with(density) { 24.dp.toPx() }
             val dotLabel = stringResource(R.string.red_dot)
-            // It pops into view, and its glow keeps pulsing while she plays.
+            // It pops into view, and its glow keeps pulsing while it plays.
             val appear = remember { Animatable(0f) }
             LaunchedEffect(Unit) { appear.animateTo(1f, pop()) }
             // Read only while drawing, so the pulse does not recompose the stage every frame.
@@ -321,7 +321,7 @@ private fun CatStage(
     }
 }
 
-// Walking she says nothing; chatting draws its notes, begging its hearts.
+// Walking it says nothing; chatting draws its notes, begging its hearts.
 private fun sayFor(p: Pose) = when (p) {
     Pose.IDLE, Pose.DRAG -> R.string.say_idle
     Pose.PET -> R.string.say_pet

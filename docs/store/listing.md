@@ -58,19 +58,19 @@ Pikselowy kot na Twoim telefonie. Głaszcz go, karm, baw się i puść na spacer
 **Pełny opis** (maks. 4000)
 
 ```
-Gato to mała, kanciasta pikselowa kotka, która dotrzymuje Ci towarzystwa. Nie ma żadnych potrzeb: żadnego paska głodu, żadnych przypomnień, nic do pilnowania. Głaszcz ją, kiedy masz ochotę, a kiedy nie, daj jej spokój.
+Gato to mały, kanciasty pikselowy kot, który dotrzymuje Ci towarzystwa. Nie ma żadnych potrzeb: żadnego paska głodu, żadnych przypomnień, nic do pilnowania. Głaszcz go, kiedy masz ochotę, a kiedy nie, daj mu spokój.
 
-BAW SIĘ Z NIĄ
-• Głaskaj: ona mruczy, a telefon razem z nią.
+BAW SIĘ Z NIM
+• Głaskaj: kot mruczy, a telefon razem z nim.
 • Karm: dziś rybka. Je przez kilka sekund.
-• Baw się: przesuwaj czerwoną kropkę, a ona ją goni.
-• Drzemka: zwija się w kłębek i śpi, aż ją szturchniesz.
+• Baw się: przesuwaj czerwoną kropkę, a kot ją goni.
+• Drzemka: zwija się w kłębek i śpi, aż go szturchniesz.
 
-STWÓRZ SWOJĄ KOTKĘ
-Zacznij od losowej kotki albo jednej z ośmiu gotowych (Ginger, Snow, Coal, Tux, Patch, Mochi, Fluff, Bun), a potem zmień jej futro, wzór, sylwetkę, sierść, uszy, ogon i oczy. Cztery suwaki ustawiają charakter: śpioch czy wulkan, leń czy łowca, cicha czy gaduła, chłodna czy przylepa. Wybierz jej ulubiony ruch, a będzie go robić dwa razy częściej. Wszystko zmienisz później w Ustawieniach.
+STWÓRZ SWOJEGO KOTA
+Zacznij od losowego kota albo jednego z ośmiu gotowych (Ginger, Snow, Coal, Tux, Patch, Mochi, Fluff, Bun), a potem zmień mu futro, wzór, sylwetkę, sierść, uszy, ogon i oczy. Cztery suwaki ustawiają charakter: śpioch czy wulkan, leń czy łowca, cichy czy gaduła, chłodny czy przylepa. Wybierz mu ulubiony ruch, a będzie go robić dwa razy częściej. Wszystko zmienisz później w Ustawieniach.
 
 NIECH SPACERUJE (OPCJONALNIE)
-Włącz „Niech spaceruje”, a kotka zacznie chodzić po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „Miso spaceruje”. Schowasz ją lub zatrzymasz z powiadomienia albo przeciągniesz na × na dole ekranu, gdy na chwilę potrzebujesz całego ekranu. Spacery są wyłączone, dopóki ich nie włączysz.
+Włącz „Niech spaceruje”, a kot zacznie chodzić po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „Miso spaceruje”. Schowasz go lub zatrzymasz z powiadomienia albo przeciągniesz na × na dole ekranu, gdy na chwilę potrzebujesz całego ekranu. Spacery są wyłączone, dopóki ich nie włączysz.
 
 PRYWATNOŚĆ OD POCZĄTKU
 • Działa offline: aplikacja nie ma dostępu do internetu.

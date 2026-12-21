@@ -18,7 +18,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionName = "1.1"
-        versionCode = 2
+        versionCode = 3
     }
 
     // Release signing comes only from these variables (see PLAY.md); without all four the release build is unsigned.

@@ -323,7 +323,7 @@ fun spec(pose: Pose, t: Int): Spec {
             s.extras += Extra.Finger(14 + s.dx)
         }
         Pose.GROOM -> {
-            // Licks a raised front paw, now and then wipes it over her ear.
+            // Licks a raised front paw, now and then wipes it over its ear.
             val f = t % 24
             s.legs = intArrayOf(2, 0, 2, 2); s.eyes = Eyes.CLOSED; s.tail = listOf("wag0", "wag1")[(t / 6) % 2]
             if (f < 16) {
@@ -378,7 +378,7 @@ fun spec(pose: Pose, t: Int): Spec {
             }
         }
         Pose.ASK -> {
-            // Sits up on her back legs, front paws tucked, big hopeful eyes.
+            // Sits up on its back legs, front paws tucked, big hopeful eyes.
             val f = t % 16
             val b = if (f % 8 < 4) 0 else -1
             s.dy = -2 + b; s.legs = intArrayOf(4 - b, 0, 0, 4 - b); s.eyes = if (f == 12) Eyes.BLINK else Eyes.WIDE

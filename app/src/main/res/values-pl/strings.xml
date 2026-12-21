@@ -19,16 +19,16 @@
     <string name="say_sleep">zzz…</string>
     <string name="say_surprise">!?</string>
 
-    <string name="hint_idle">Pogłaszcz ją palcem. Stuknij, żeby się przywitać.</string>
+    <string name="hint_idle">Pogłaszcz go palcem. Stuknij, żeby się przywitać.</string>
     <string name="hint_walk">Rozprostowuje łapki.</string>
-    <string name="hint_pet">Głaszcz dalej: ona mruczy, a telefon razem z nią.</string>
+    <string name="hint_pet">Głaszcz dalej: kot mruczy, a telefon razem z nim.</string>
     <string name="hint_eat">Dziś rybka. Je przez kilka sekund.</string>
-    <string name="hint_play">Przesuwaj czerwoną kropkę, a ona ją goni.</string>
-    <string name="hint_sleep">Drzemie. Stuknij POBUDKA albo ją szturchnij.</string>
+    <string name="hint_play">Przesuwaj czerwoną kropkę, a kot ją goni.</string>
+    <string name="hint_sleep">Drzemie. Stuknij POBUDKA albo go szturchnij.</string>
     <string name="hint_surprise">Bup!</string>
 
-    <string name="meet">Poznaj nową przyjaciółkę</string>
-    <string name="meet_sub">Nadaj jej imię. Możesz je później zmienić.</string>
+    <string name="meet">Poznaj nowego przyjaciela</string>
+    <string name="meet_sub">Nadaj mu imię. Możesz je później zmienić.</string>
     <string name="name_label">IMIĘ</string>
     <string name="roam">Niech spaceruje</string>
     <string name="roam_onboarding">Chodzi po innych aplikacjach i drzemie przy doku. Android poprosi o zgodę na „Wyświetlanie nad innymi aplikacjami”.</string>
@@ -37,7 +37,7 @@
     <string name="settings_title">USTAWIENIA</string>
     <string name="roam_settings">Chodzi po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „%1$s spaceruje”.</string>
     <string name="purr">Wibracje mruczenia</string>
-    <string name="purr_sub">Telefon cicho mruczy, gdy ją głaszczesz.</string>
+    <string name="purr_sub">Telefon cicho mruczy, gdy go głaszczesz.</string>
     <string name="language">Język</string>
     <string name="language_sub">Taki jak w telefonie: English albo Polski.</string>
     <string name="footer">Gato 1.1 · działa offline, nic nie opuszcza telefonu</string>
@@ -48,13 +48,13 @@
     <string name="open_gato">Otwórz Gato</string>
 
     <string name="say_yawn">*ziew*</string>
-    <string name="hint_nap">Drzemie. Szturchnij ją, żeby wstała.</string>
-    <string name="hint_groom">Myje łapkę. Bardzo zajęta.</string>
+    <string name="hint_nap">Drzemie. Szturchnij go, żeby wstał.</string>
+    <string name="hint_groom">Myje łapkę. Bardzo zajęty.</string>
     <string name="hint_pounce">Mucha! Rzuca się na nią.</string>
     <string name="hint_talk">Ma dużo do powiedzenia.</string>
     <string name="hint_yawn">Wielkie ziewnięcie. Śpioch.</string>
-    <string name="hint_ask">Prosi o głaskanie. Pogłaszcz ją!</string>
-    <string name="maker_new">OTO ONA</string>
+    <string name="hint_ask">Prosi o głaskanie. Pogłaszcz go!</string>
+    <string name="maker_new">OTO ON</string>
     <string name="maker_yours">TWÓJ KOT</string>
     <string name="roll">Losuj</string>
     <string name="roll_label">Wylosuj nowego kota</string>
@@ -71,7 +71,7 @@
     <string name="sec_tail">OGON</string>
     <string name="sec_eyes">OCZY</string>
     <string name="body_coat">%1$s, %2$s</string>
-    <string name="summary">%1$s, %2$s, %3$s, %4$s. Pogłaskana mruczy %5$s s.</string>
+    <string name="summary">%1$s, %2$s, %3$s, %4$s. Pogłaskany mruczy %5$s s.</string>
     <string name="fav_move">ULUBIONY RUCH</string>
     <string name="fav_move_sub">robi to dwa razy częściej</string>
     <string name="cap_idle">%1$s siedzi</string>
@@ -82,12 +82,12 @@
     <string name="cap_talk">%1$s gada</string>
     <string name="cap_ask">%1$s prosi</string>
     <string name="cap_groom">%1$s myje łapkę</string>
-    <string name="cap_new">%1$s jest nowa!</string>
+    <string name="cap_new">Nowy kot: %1$s!</string>
     <string name="hiding">%1$s się chowa</string>
-    <string name="hiding_sub">Nie będzie przeszkadzać, dopóki jej nie przywołasz.</string>
+    <string name="hiding_sub">Nie będzie przeszkadzać, dopóki go nie przywołasz.</string>
     <string name="notif_hide">Schowaj</string>
     <string name="notif_stop">Stop</string>
-    <string name="notif_back">Przywołaj ją</string>
+    <string name="notif_back">Przywołaj go</string>
     <string name="hide_target">Schowaj</string>
     <string name="hide_let_go">Puść, żeby schować</string>
     <string-array name="presets">
@@ -101,16 +101,16 @@
         <item>Bułka</item>
     </string-array>
     <string-array name="gene_fur">
-        <item>Ruda</item>
-        <item>Kremowa</item>
-        <item>Karmelowa</item>
-        <item>Śnieżna</item>
-        <item>Dymna</item>
-        <item>Kakaowa</item>
-        <item>Węglowa</item>
+        <item>Rudy</item>
+        <item>Kremowy</item>
+        <item>Karmelowy</item>
+        <item>Śnieżny</item>
+        <item>Dymny</item>
+        <item>Kakaowy</item>
+        <item>Węglowy</item>
     </string-array>
     <string-array name="gene_pattern">
-        <item>Gładka</item>
+        <item>Gładki</item>
         <item>Paski</item>
         <item>Pręgi</item>
         <item>Smoking</item>
@@ -120,8 +120,8 @@
         <item>Śliniak</item>
     </string-array>
     <string-array name="gene_body">
-        <item>Smukła</item>
-        <item>Okrągła</item>
+        <item>Smukły</item>
+        <item>Okrągły</item>
     </string-array>
     <string-array name="gene_coat">
         <item>Krótka sierść</item>
@@ -160,8 +160,8 @@
     <string-array name="trait_lo">
         <item>Śpioch</item>
         <item>Leń</item>
-        <item>Cicha</item>
-        <item>Chłodna</item>
+        <item>Cichy</item>
+        <item>Chłodny</item>
     </string-array>
     <string-array name="trait_hi">
         <item>Wulkan</item>
@@ -177,7 +177,7 @@
     </string-array>
     <string-array name="words_energy">
         <item>Często drzemie</item>
-        <item>Spokojna</item>
+        <item>Spokojny</item>
         <item>Wiecznie w ruchu</item>
     </string-array>
     <string-array name="words_play">
@@ -186,12 +186,12 @@
         <item>rzuca się na wszystko</item>
     </string-array>
     <string-array name="words_chat">
-        <item>cicha</item>
+        <item>cichy</item>
         <item>czasem mruczy</item>
         <item>gada cały dzień</item>
     </string-array>
     <string-array name="words_cuddle">
-        <item>niezależna</item>
+        <item>niezależny</item>
         <item>lubi pieszczoty</item>
         <item>prosi o głaskanie, mruczy długo</item>
     </string-array>

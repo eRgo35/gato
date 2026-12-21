@@ -7,10 +7,6 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
-
-- The cat is "it" in English: "Let it roam", "Bring it back" and the hints.
-
 ## [1.1] - 2026-12-21
 
 ### Added
@@ -26,6 +22,7 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Releases are signed and uploaded to Google Play from GitHub Actions.
+- The cat is "it" in English ("Let it roam", "Bring it back") and "kot" in Polish.
 
 ## [1.0] - 2026-12-21
 

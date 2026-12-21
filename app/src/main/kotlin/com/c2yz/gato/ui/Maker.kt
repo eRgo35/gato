@@ -349,7 +349,7 @@ private fun NatureTab(nature: Nature, move: String, onNature: (Nature) -> Unit, 
                     Text(effect[i], style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp))
                 }
                 val state = remember { SliderState(nature[i].toFloat(), 19, 0f..100f) }
-                // Roll changes her from outside the slider.
+                // Roll changes it from outside the slider.
                 LaunchedEffect(nature[i]) { state.value = nature[i].toFloat() }
                 Slider(
                     state,

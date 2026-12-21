@@ -89,8 +89,8 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /**
- * The cat that walks along the bottom of the screen over other apps. She hides while Gato itself
- * is open, and a tap on her opens a small card of things to do.
+ * The cat that walks along the bottom of the screen over other apps. It hides while Gato itself
+ * is open, and a tap on it opens a small card of things to do.
  */
 class RoamService : Service() {
     private lateinit var wm: WindowManager
@@ -101,7 +101,7 @@ class RoamService : Service() {
     private var catView: ComposeView? = null
     private var cardView: ComposeView? = null
     private var targetView: ComposeView? = null
-    /** Hidden from the notification or by dropping her on the ×: she stays away until brought back. */
+    /** Hidden from the notification or by dropping it on the ×: it stays away until brought back. */
     private var hidden = false
     private var catScale by mutableFloatStateOf(1f)
     private var dragging by mutableStateOf(false)
@@ -148,7 +148,7 @@ class RoamService : Service() {
         if (h) {
             v.visibility = View.GONE
         } else {
-            // Back where she last sat, not on the ×.
+            // Back where it last sat, not on the ×.
             catScale = 1f
             catParams.x = dp(roam.x)
             catParams.y = dp(settings.roamY)
@@ -157,7 +157,7 @@ class RoamService : Service() {
         }
     }
 
-    /** Dropped on the ×: a puff, then she is gone until the notification brings her back. */
+    /** Dropped on the ×: a puff, then it is gone until the notification brings it back. */
     private fun puff() {
         catScale = 0f
         handler.postDelayed({
@@ -283,7 +283,7 @@ class RoamService : Service() {
                         val m = resources.displayMetrics
                         val x = (startX + dx.roundToInt()).coerceIn(0, m.widthPixels - dp(CAT_W))
                         val y = (startY + dy.roundToInt()).coerceIn(0, m.heightPixels - dp(CAT_H))
-                        // Close enough to the × and she snaps onto it, shrunk, ready to go.
+                        // Close enough to the × and the cat snaps onto it, shrunk, ready to go.
                         val tx = m.widthPixels / 2f
                         val ty = dp(TARGET_UP).toFloat()
                         snapped = hypot(x + dp(CAT_W) / 2f - tx, y + dp(CAT_H) / 2f - ty) < dp(SNAP)
@@ -326,7 +326,7 @@ class RoamService : Service() {
         targetView?.visibility = View.GONE
     }
 
-    /** The × she can be dropped on to hide. Added before her, so she is drawn on top of it. */
+    /** The × the cat can be dropped on to hide. Added before the cat, so the cat is drawn on top. */
     private fun addTarget() {
         val params = overlayParams(
             dp(TARGET_W), dp(TARGET_H), WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
@@ -348,7 +348,7 @@ class RoamService : Service() {
         roam = roam.copy(menu = true)
         val m = resources.displayMetrics
         val cardW = dp(CARD_W)
-        // In the lower half the card opens above her; near the top there is no room, so below her.
+        // In the lower half the card opens above it; near the top there is no room, so below it.
         val above = catParams.y + dp(CAT_H) / 2 < m.heightPixels / 2
         val params = overlayParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
@@ -356,7 +356,7 @@ class RoamService : Service() {
         ).apply {
             // The window has a clear margin round the card, for its pop: the card itself lands where it did.
             x = (catParams.x + dp(CAT_W) / 2 - cardW / 2).coerceIn(0, (m.widthPixels - cardW).coerceAtLeast(0)) - dp(CARD_POP)
-            // Below her it needs its own height, known once laid out: until then the pop keeps it unseen.
+            // Below the cat the card needs its own height, known once laid out: until then the pop keeps it unseen.
             y = if (above) catParams.y + dp(CAT_H) + dp(4) - dp(CARD_POP) else catParams.y
         }
         val v = ComposeView(this).apply {
@@ -407,7 +407,7 @@ class RoamService : Service() {
         private const val CAT_H = 84
         private const val TARGET_W = 180
         private const val TARGET_H = 180
-        /** How far up from the bottom the middle of the × sits, and how near she must come to snap. */
+        /** How far up from the bottom the middle of the × sits, and how near it must come to snap. */
         private const val TARGET_UP = 120
         private const val SNAP = 90
         const val ACTION_HIDE = "com.c2yz.gato.HIDE"
@@ -416,7 +416,7 @@ class RoamService : Service() {
     }
 }
 
-/** The card that opens when you tap the roaming cat. It pops out of her: [above] her, it grows upwards. */
+/** The card that opens when you tap the roaming cat. It pops out of the cat: [above] it, the card grows upwards. */
 @Composable
 fun RoamCard(name: String, above: Boolean, onAct: (Pose, Int) -> Unit, onHide: () -> Unit, onOpen: () -> Unit) {
     val grow = remember { Animatable(0.6f) }
@@ -459,7 +459,7 @@ fun RoamCard(name: String, above: Boolean, onAct: (Pose, Int) -> Unit, onHide: (
     }
 }
 
-/** The round × she is dropped on to hide. It pops in while she is dragged and swells when she is over it. */
+/** The round × the cat is dropped on to hide. It pops in while the cat is dragged and swells when the cat is over it. */
 @Composable
 fun HideTarget(shown: Boolean, snapped: Boolean) {
     val grow by animateFloatAsState(if (!shown) 0f else if (snapped) 1.25f else 1f, pop(), label = "target")
