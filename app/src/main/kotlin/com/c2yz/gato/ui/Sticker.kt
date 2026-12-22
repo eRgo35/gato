@@ -1,5 +1,6 @@
 package com.c2yz.gato.ui
 
+import com.c2yz.gato.cat.Px
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -147,7 +148,13 @@ fun PixelCat(
 ) {
     val still = reducedMotion()
     val look = remember(genes) { resolve(genes) }
-    val rects = remember(pose, frame, look, toyDot, still) { build(pose, if (still) 0 else frame, look, toyDot) }
+    // Many ticks make the same picture. Handing back the same list then saves drawing it again.
+    val drawn = remember { arrayOf<List<Px>>(emptyList()) }
+    val rects = remember(pose, frame, look, toyDot, still) {
+        val now = build(pose, if (still) 0 else frame, look, toyDot)
+        if (now != drawn[0]) drawn[0] = now
+        drawn[0]
+    }
     Canvas(modifier.size(px * GRID_W, px * GRID_H)) {
         val u = size.width / GRID_W
         // Whole device pixels, so neighbouring cells meet without seams.
@@ -234,7 +241,11 @@ fun Sticker(
             Modifier
                 .offset { IntOffset(push.roundToPx(), push.roundToPx()) }
                 .hardShadow(radius, depth - push)
-                .background(fill, shape)
+                // The fill stops under the middle of the border: at its outer edge it would shine through as a hairline.
+                .drawBehind {
+                    val e = 1.5.dp.toPx()
+                    drawRoundRect(fill, Offset(e, e), Size(size.width - 2 * e, size.height - 2 * e), CornerRadius(radius.toPx() - e))
+                }
                 .border(3.dp, Ink.ink, shape)
                 .then(
                     if (onClick != null) Modifier.clickable(source, null, role = role, onClick = onClick)

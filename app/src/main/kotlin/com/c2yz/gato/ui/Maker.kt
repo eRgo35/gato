@@ -1,5 +1,6 @@
 package com.c2yz.gato.ui
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,10 +46,13 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -340,15 +345,30 @@ private fun NatureTab(nature: Nature, move: String, onNature: (Nature) -> Unit, 
     val lo = stringArrayResource(R.array.trait_lo)
     val hi = stringArrayResource(R.array.trait_hi)
     val effect = stringArrayResource(R.array.trait_effect)
-    val words = TRAIT_WORDS.mapIndexed { i, res ->
+    val allWords = TRAIT_WORDS.map { stringArrayResource(it) }
+    val words = allWords.mapIndexed { i, w ->
         val v = nature[i]
-        stringArrayResource(res)[if (v < 34) 0 else if (v < 67) 1 else 2]
+        w[if (v < 34) 0 else if (v < 67) 1 else 2]
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            stringResource(R.string.summary, words[0], words[1], words[2], words[3], "%.1f".format(nature.petTicks / 8f)),
-            style = Type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, lineHeight = 20.sp),
-        )
+        // As tall as the longest summary there is, so that the sliders below stay put while one is dragged.
+        BoxWithConstraints {
+            val style = Type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, lineHeight = 20.sp)
+            val summary = stringResource(R.string.summary)
+            val measurer = rememberTextMeasurer()
+            val density = LocalDensity.current
+            val tallest = remember(summary, constraints.maxWidth, density) {
+                val (energy, play, chat, cuddle) = allWords
+                energy.maxOf { a -> play.maxOf { b -> chat.maxOf { c -> cuddle.maxOf { d ->
+                    measurer.measure(summary.format(a, b, c, d, "8.8"), style, constraints = Constraints(maxWidth = constraints.maxWidth)).size.height
+                } } } }
+            }
+            Text(
+                summary.format(words[0], words[1], words[2], words[3], "%.1f".format(nature.petTicks / 8f)),
+                style = style,
+                modifier = Modifier.heightIn(min = with(density) { tallest.toDp() }),
+            )
+        }
         for (i in 0..3) {
             Column {
                 Row {
@@ -358,23 +378,7 @@ private fun NatureTab(nature: Nature, move: String, onNature: (Nature) -> Unit, 
                         modifier = Modifier.weight(1f).alignByBaseline().padding(start = 12.dp),
                     )
                 }
-                val state = remember { SliderState(nature[i].toFloat(), 19, 0f..100f) }
-                // Roll changes it from outside the slider.
-                LaunchedEffect(nature[i]) { state.value = nature[i].toFloat() }
-                Slider(
-                    state,
-                    onValueChange = { v: Float -> state.value = v; onNature(nature.with(i, (v / 5f).roundToInt() * 5)) },
-                    modifier = Modifier.fillMaxWidth().height(34.dp).semantics { contentDescription = traits[i] },
-                    thumb = { _ ->
-                        Box(Modifier.size(26.dp).background(Color.White, CircleShape).border(3.dp, Ink.ink, CircleShape))
-                    },
-                    track = { _ ->
-                        val shape = RoundedCornerShape(50)
-                        Box(Modifier.fillMaxWidth().height(16.dp).background(Stage, shape).border(3.dp, Ink.ink, shape).padding(3.dp)) {
-                            Box(Modifier.fillMaxWidth(nature[i] / 100f).fillMaxHeight().background(TRAIT_COLORS[i], shape))
-                        }
-                    },
-                )
+                InkSlider(nature[i], 0..100, 19, TRAIT_COLORS[i], traits[i]) { onNature(nature.with(i, (it / 5f).roundToInt() * 5)) }
                 Row {
                     Text(lo[i], style = Type.label.copy(fontSize = 13.sp, letterSpacing = 0.sp))
                     Spacer(Modifier.weight(1f))
@@ -395,4 +399,31 @@ private fun NatureTab(nature: Nature, move: String, onNature: (Nature) -> Unit, 
             }
         }
     }
+}
+
+/** A slider in the sticker style: a [color] bar with an ink outline and a white knob. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun InkSlider(
+    value: Int, range: IntRange, steps: Int, color: Color, label: String,
+    source: MutableInteractionSource = remember { MutableInteractionSource() }, onChange: (Float) -> Unit,
+) {
+    val state = remember { SliderState(value.toFloat(), steps, range.first.toFloat()..range.last.toFloat()) }
+    // Roll changes it from outside the slider.
+    LaunchedEffect(value) { state.value = value.toFloat() }
+    Slider(
+        state,
+        onValueChange = { v: Float -> state.value = v; onChange(v) },
+        modifier = Modifier.fillMaxWidth().height(34.dp).semantics { contentDescription = label },
+        interactionSource = source,
+        thumb = { _ ->
+            Box(Modifier.size(26.dp).background(Color.White, CircleShape).border(3.dp, Ink.ink, CircleShape))
+        },
+        track = { _ ->
+            val shape = RoundedCornerShape(50)
+            Box(Modifier.fillMaxWidth().height(16.dp).background(Stage, shape).border(3.dp, Ink.ink, shape).padding(3.dp)) {
+                Box(Modifier.fillMaxWidth((value - range.first).toFloat() / (range.last - range.first)).fillMaxHeight().background(color, shape))
+            }
+        },
+    )
 }

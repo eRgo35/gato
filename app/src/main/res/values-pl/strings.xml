@@ -42,9 +42,12 @@
 
     <string name="settings_title">USTAWIENIA</string>
     <string name="roam_settings">Chodzi po innych aplikacjach. Gdy spaceruje, widać małe powiadomienie „%1$s spaceruje”.</string>
+    <string name="cheer">Dobre słowo</string>
+    <string name="cheer_sub">Co jakiś czas mówi coś miłego, tutaj i na spacerze.</string>
     <string name="purr">Mruczenie</string>
     <string name="purr_sub">Telefon cicho mruczy i wibruje, gdy głaszczesz kota.</string>
 
+    <string name="roam_size">Rozmiar na spacerze</string>
     <string name="roam_channel">Spacery</string>
     <string name="roaming">%1$s spaceruje</string>
     <string name="roaming_sub">Stuknij, aby otworzyć Gato</string>
@@ -197,6 +200,35 @@
         <item>niezależny</item>
         <item>lubi pieszczoty</item>
         <item>prosi o głaskanie, mruczy długo</item>
+    </string-array>
+    <string-array name="cheers_morning">
+        <item>Dzień dobry!</item>
+        <item>Nowy dzień, dasz radę</item>
+        <item>Najpierw się przeciągnij</item>
+        <item>Krok po kroku</item>
+        <item>Miło cię widzieć</item>
+    </string-array>
+    <string-array name="cheers_day">
+        <item>Dasz radę!</item>
+        <item>Świetnie ci idzie!</item>
+        <item>Małe kroki też się liczą</item>
+        <item>Wdech i wydech</item>
+        <item>Wierzę w ciebie</item>
+        <item>Powoli, a do przodu</item>
+        <item>Tak trzymaj!</item>
+    </string-array>
+    <string-array name="cheers_evening">
+        <item>Na dziś wystarczy</item>
+        <item>Dobra robota!</item>
+        <item>Pora zwolnić</item>
+        <item>Jestem z tobą</item>
+        <item>Odpoczynek też jest ważny</item>
+    </string-array>
+    <string-array name="cheers_night">
+        <item>Śpij dobrze</item>
+        <item>Jutro też jest dzień</item>
+        <item>To może poczekać do rana</item>
+        <item>Zwiń się w kłębek</item>
     </string-array>
     <string-array name="cat_names">
         <item>Miso</item>

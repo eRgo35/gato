@@ -1,6 +1,10 @@
 package com.c2yz.gato.roam
 
+import org.junit.Assert.assertNotEquals
+import android.graphics.Bitmap
+import org.robolectric.annotation.GraphicsMode
 import android.app.NotificationManager
+import android.graphics.drawable.BitmapDrawable
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.c2yz.gato.Prefs
@@ -21,6 +25,7 @@ import java.time.Duration
 
 /** The roaming service starts in the foreground, walks the cat for a while and stops cleanly. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RoamServiceTest {
     @Test fun startsWalksAndStops() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
@@ -62,6 +67,45 @@ class RoamServiceTest {
         service.onStartCommand(Intent(RoamService.ACTION_STOP), 0, 4)
         assertFalse(Prefs.load(app).roam)
         assertTrue(shadowOf(service).isStoppedBySelf)
+        controller.destroy()
+    }
+
+    @Test fun notificationShowsYourOwnCatAndFollowsItsChanges() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val ginger = Settings(name = "Miso", roam = true, onboarded = true)
+        Prefs.save(app, ginger)
+        RoamService.appVisible = false
+        val controller = Robolectric.buildService(RoamService::class.java).create().startCommand(0, 1)
+        val service = controller.get()
+        // Android may shrink the picture, so one spot of plain fur is compared.
+        fun forehead(b: Bitmap) = b.getPixel(b.width * 42 / 100, b.height * 42 / 100)
+        fun picture() = shadowOf(service).lastForegroundNotification.getLargeIcon().loadDrawable(app).let { (it as BitmapDrawable).bitmap }
+        assertEquals(forehead(portrait(ginger.genes)), forehead(picture()))
+
+        RoamService.appVisible = true
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        val changed = ginger.copy(name = "Coal", genes = ginger.genes.with("fur", "coal"))
+        Prefs.save(app, changed)
+        RoamService.appVisible = false
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertEquals("Coal is roaming", shadowOf(service).lastForegroundNotification.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals(forehead(portrait(changed.genes)), forehead(picture()))
+        assertNotEquals(forehead(portrait(ginger.genes)), forehead(picture()))
+        controller.destroy()
+    }
+
+    @Test fun outOfSightNothingRuns() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        Prefs.save(app, Settings(name = "Miso", roam = true, onboarded = true, roamSize = 10, cheer = true))
+        RoamService.appVisible = false
+        val controller = Robolectric.buildService(RoamService::class.java).create().startCommand(0, 1)
+        val looper = shadowOf(Looper.getMainLooper())
+        looper.idleFor(Duration.ofSeconds(302)) // past its first kind word
+        controller.get().onStartCommand(Intent(RoamService.ACTION_HIDE), 0, 2)
+        looper.idleFor(Duration.ofSeconds(5))
+        assertEquals(Duration.ZERO, looper.nextScheduledTaskTime)
+        controller.get().onStartCommand(Intent(RoamService.ACTION_SHOW), 0, 3)
+        assertTrue(looper.nextScheduledTaskTime > Duration.ZERO)
         controller.destroy()
     }
 

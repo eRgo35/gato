@@ -1,5 +1,11 @@
 package com.c2yz.gato.ui
 
+import java.time.LocalTime
+import android.content.Context
+import com.c2yz.gato.cat.cheerAt
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.geometry.Size
 import com.c2yz.gato.cat.onFace
 import com.c2yz.gato.cat.PURRING
 import com.c2yz.gato.Senses
@@ -87,6 +93,7 @@ import com.c2yz.gato.cat.GRID_W
 import com.c2yz.gato.cat.Home
 import com.c2yz.gato.cat.Pose
 import com.c2yz.gato.cat.TICK_MS
+import com.c2yz.gato.cat.spec
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -94,6 +101,8 @@ import kotlin.random.Random
 @Composable
 fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home()) {
     var home by remember { mutableStateOf(start) }
+    // How far up from its usual place there is room to walk, in dp; the stage knows once it is laid out.
+    var room by remember { mutableIntStateOf(0) }
     val still = reducedMotion()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
@@ -119,7 +128,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
                 senses.start()
                 try { while (true) {
                     delay(TICK_MS)
-                    home = home.step(random, reach, wander = !still, nature = settings.nature, signature = settings.genes.move)
+                    home = home.step(random, reach, room, wander = !still, nature = settings.nature, signature = settings.genes.move)
                 } } finally { senses.stop() }
             }
         }
@@ -155,7 +164,8 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
                 onHold = { home = home.hold(it) },
                 onRelease = { home = home.release() },
                 onStroke = { home = home.stroke() },
-                onDot = { home = home.moveDot(it) },
+                onDot = { x, y -> home = home.moveDot(x, y) },
+                onRoom = { room = it },
             )
 
             val buttons = listOf(
@@ -219,7 +229,7 @@ private fun CatStage(
     home: Home, night: Float, settings: Settings, name: String,
     px: Dp, catW: Dp, catH: Dp,
     modifier: Modifier, onTap: (Boolean) -> Unit, onBoop: () -> Unit, onHold: (Boolean) -> Unit, onRelease: () -> Unit,
-    onStroke: () -> Unit, onDot: (Int) -> Unit,
+    onStroke: () -> Unit, onDot: (Int, Int) -> Unit, onRoom: (Int) -> Unit,
 ) {
     val pose = home.pose
     val density = LocalDensity.current
@@ -229,9 +239,12 @@ private fun CatStage(
     val release by rememberUpdatedState(onRelease)
     val stroke by rememberUpdatedState(onStroke)
     val pokeLabel = stringResource(R.string.poke, name)
+    val still = reducedMotion()
 
     BoxWithConstraints(modifier) {
-        val catTop = ((maxHeight - catH) * 0.55f).coerceAtLeast(56.dp)
+        val floor = ((maxHeight - catH) * 0.55f).coerceAtLeast(56.dp)
+        SideEffect { onRoom((floor - 56.dp).value.toInt().coerceIn(0, 160) / 10 * 10) }
+        val catTop = floor - home.y.dp
         val catLeft = (maxWidth - catW) / 2 + home.x.dp
 
         Box(
@@ -260,7 +273,9 @@ private fun CatStage(
 
         // Walking it says nothing; asleep the sprite draws its own Zs. Drawn over the cat.
         // The bubble pops out from its tail, and pops again when it says something new.
-        val say = sayFor(pose)
+        val firstCheer = remember { Random.nextInt(1000) }
+        val cheer = if (settings.cheer) cheerAt(home.tick, CHEER_FIRST, CHEER_EVERY, pose) else null
+        val say = if (cheer != null) cheerLine(LocalContext.current, firstCheer + cheer) else sayFor(pose)?.let { stringResource(it) }
         AnimatedContent(
             say,
             transitionSpec = {
@@ -276,11 +291,11 @@ private fun CatStage(
                 layout(p.width, p.height) { p.place(x, 0) }
             }.offset(
                 // The sprite's top rows are empty headroom: the tail lands by its ear.
-                // Playing it jumps up to 6 rows, so the bubble goes up with it.
-                y = catTop + px * (if (pose == Pose.PLAY || pose == Pose.POUNCE) 3 else 9) - 66.dp,
+                // When it jumps, the bubble goes up with it.
+                y = catTop + px * (9 + if ((pose == Pose.PLAY || pose == Pose.POUNCE) && !still) spec(pose, home.frame).dy else 0) - 60.dp,
             ),
             label = "bubble",
-        ) { res -> if (res != null) SpeechBubble(stringResource(res)) }
+        ) { text -> if (text != null) SpeechBubble(text) }
 
         // A new hint bounces up in as the old one drops away.
         AnimatedContent(
@@ -289,7 +304,7 @@ private fun CatStage(
                 (slideInVertically(pop()) { it / 2 } + fadeIn(tween(150))) togetherWith
                     (slideOutVertically(tween(120)) { -it / 3 } + fadeOut(tween(120)))
             },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp).offset(y = catTop + catH + 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp).offset(y = floor + catH + 14.dp),
             label = "hint",
         ) { res ->
             Text(
@@ -322,7 +337,7 @@ private fun CatStage(
                         while (at != null) {
                             dotX = at.x.coerceIn(edge, stageW - edge)
                             dotY = (at.y - 36.dp.toPx()).coerceIn(edge, stageH - edge)
-                            onDot((dotX - centre - nose).toDp().value.roundToInt())
+                            onDot((dotX - centre - nose).toDp().value.roundToInt(), (floor + px * 24 - dotY.toDp()).value.roundToInt())
                             val change = awaitPointerEvent().changes.first()
                             change.consume()
                             at = if (change.pressed) change.position else null
@@ -394,27 +409,51 @@ private fun hintFor(p: Pose, night: Boolean) = when (p) {
     else -> R.string.hint_idle
 }
 
-/** A white speech bubble with a tail on its lower left. */
-@Composable
-fun SpeechBubble(text: String, modifier: Modifier = Modifier) {
-    Box(modifier) {
-        Sticker(radius = 18.dp) {
-            Text(text, style = Type.bubble, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp))
-        }
-        Spacer(
-            Modifier
-                .offset(16.dp, 40.dp)
-                .size(28.dp, 24.dp)
-                .drawBehind {
-                    val p = Path().apply {
-                        moveTo(2.dp.toPx(), 0f); lineTo(24.dp.toPx(), 0f); lineTo(6.dp.toPx(), 22.dp.toPx()); close()
-                    }
-                    drawPath(p, Color.White)
-                    val edge = Path().apply {
-                        moveTo(24.dp.toPx(), 1.5f.dp.toPx()); lineTo(6.dp.toPx(), 22.dp.toPx()); lineTo(2.dp.toPx(), 1.5f.dp.toPx())
-                    }
-                    drawPath(edge, Ink.ink, style = Stroke(3.dp.toPx()))
-                },
-        )
-    }
+/** In the app it says something encouraging 5 s after it opens, then every 5 minutes. In ticks. */
+private const val CHEER_FIRST = 40
+private const val CHEER_EVERY = 2400
+
+/** The [n]th encouraging line for this time of the day. */
+fun cheerLine(ctx: Context, n: Int, hour: Int = LocalTime.now().hour): String {
+    val lines = ctx.resources.getStringArray(
+        when (hour) {
+            in 5..10 -> R.array.cheers_morning
+            in 11..17 -> R.array.cheers_day
+            in 18..22 -> R.array.cheers_evening
+            else -> R.array.cheers_night
+        },
+    )
+    return lines[n % lines.size]
 }
+
+/** A white pixel speech bubble with a stepped tail on its lower left, or right, drawn on its own grid of [BUBBLE_PX] cells. */
+@Composable
+fun SpeechBubble(text: String, modifier: Modifier = Modifier, tailRight: Boolean = false) {
+    Text(
+        text, style = Type.bubble, maxLines = 1, softWrap = false,
+        modifier = modifier
+            .layout { measurable, limits ->
+                // Grown to whole cells, so that every step is square.
+                val u = BUBBLE_PX.roundToPx()
+                val p = measurable.measure(limits.copy(minWidth = 0, minHeight = 0))
+                val w = (p.width + u - 1) / u * u
+                val h = (p.height + u - 1) / u * u
+                layout(w, h) { p.place((w - p.width) / 2, (h - p.height) / 2) }
+            }
+            .drawBehind {
+                val u = BUBBLE_PX.roundToPx().toFloat()
+                val w = (size.width / u).roundToInt()
+                val h = (size.height / u).roundToInt() - TAIL_ROWS
+                fun cells(x: Int, y: Int, cw: Int, ch: Int, c: Color) =
+                    drawRect(c, Offset((if (tailRight) w - x - cw else x) * u, y * u), Size(cw * u, ch * u))
+                cells(2, 0, w - 4, h, Ink.ink); cells(1, 1, w - 2, h - 2, Ink.ink); cells(0, 2, w, h - 4, Ink.ink)
+                cells(3, h, 4, 1, Ink.ink); cells(3, h + 1, 3, 1, Ink.ink); cells(3, h + 2, 2, 1, Ink.ink)
+                cells(2, 1, w - 4, h - 2, Color.White); cells(1, 2, w - 2, h - 4, Color.White)
+                cells(4, h - 1, 3, 1, Color.White); cells(4, h, 2, 1, Color.White); cells(4, h + 1, 1, 1, Color.White)
+            }
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp + BUBBLE_PX * TAIL_ROWS),
+    )
+}
+
+private val BUBBLE_PX = 4.dp
+private const val TAIL_ROWS = 3

@@ -15,10 +15,17 @@ data class Settings(
     val nature: Nature = Nature(),
     val roam: Boolean = false,
     val purr: Boolean = true,
+    /** Now and then it says something encouraging. */
+    val cheer: Boolean = false,
     val onboarded: Boolean = false,
     /** How high above the bottom of the screen the roaming cat walks, in dp. */
     val roamY: Int = 72,
+    /** How big the roaming cat is, 1..10. */
+    val roamSize: Int = 4,
 ) {
+    /** One cell of the roaming cat in dp: from 1.5 (48 dp wide) to 6 (192 dp wide). */
+    val roamCell get() = 1f + roamSize * 0.5f
+
     fun displayName(fallback: String) = name.trim().ifEmpty { fallback }
 }
 
@@ -34,8 +41,10 @@ object Prefs {
             nature = Nature.decode(p.getString("nature", null)) ?: Nature(),
             roam = p.getBoolean("roam", false),
             purr = p.getBoolean("purr", true),
+            cheer = p.getBoolean("cheer", false),
             onboarded = p.getBoolean("onboarded", false),
             roamY = p.getInt("roamY", 72),
+            roamSize = p.getInt("roamSize", 4).coerceIn(1, 10),
         )
         if (stored != null) return s
         // 1.0 kept one of three coats: it stays that cat. A new install starts from a random cat.
@@ -54,8 +63,10 @@ object Prefs {
             .remove("coat")
             .putBoolean("roam", s.roam)
             .putBoolean("purr", s.purr)
+            .putBoolean("cheer", s.cheer)
             .putBoolean("onboarded", s.onboarded)
             .putInt("roamY", s.roamY)
+            .putInt("roamSize", s.roamSize)
             .apply()
     }
 }

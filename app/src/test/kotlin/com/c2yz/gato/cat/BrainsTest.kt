@@ -1,5 +1,6 @@
 package com.c2yz.gato.cat
 
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -172,5 +173,42 @@ class BrainsTest {
         repeat(2000) { o = o.step(r, 300) }
         assertEquals(Pose.SLEEP, o.pose)
         assertTrue(o.charger(false).step(r, 300).pose != Pose.SLEEP)
+    }
+
+    @Test fun walksUpOnlyWhereThereIsRoomAndChasesTheDotUp() {
+        val r = Random(5)
+        var s = Home(); var top = 0
+        repeat(20_000) { s = s.step(r, room = 120); top = maxOf(top, s.y); assertTrue(s.y in 0..120 && s.y % 10 == 0 && abs(s.x) <= 80) }
+        assertTrue(top > 0)
+        s = Home()
+        repeat(5_000) { s = s.step(r); assertEquals(0, s.y) }
+        s = Home().press(Act.PLAY).moveDot(40, 75)
+        repeat(10) { s = s.step(r, room = 120) }
+        assertEquals(40 to 70, s.x to s.y)
+    }
+
+    @Test fun roamingClimbsAndComesBackToItsLine() {
+        val r = Random(5)
+        var s = Roam(); var top = 0; var resting = 0; var onLine = 0
+        repeat(40_000) {
+            s = s.step(r, 200, room = 150)
+            top = maxOf(top, s.up)
+            assertTrue(s.up in 0..150)
+            if (s.rest > 0) resting++
+            if (s.up == 0) onLine++
+        }
+        assertTrue(top >= 40)
+        // Walking is what costs battery: it still sits a good part of the time.
+        assertTrue("$resting $onLine", resting > 8_000 && onLine > 8_000)
+        s = Roam(up = -60) // let go below its line
+        repeat(40) { s = s.step(Random(1), 200) }
+        assertEquals(0, s.up)
+    }
+
+    @Test fun encouragesNowAndThenButNotWhileBusy() {
+        val said = (0 until 960).mapNotNull { cheerAt(it, 40, 320, Pose.IDLE) }
+        assertEquals(listOf(0, 1, 2), said.distinct())
+        assertEquals(3 * CHEER_TICKS, said.size)
+        assertTrue((0 until 960).all { cheerAt(it, 40, 320, Pose.SLEEP) == null })
     }
 }

@@ -44,9 +44,12 @@
 
     <string name="settings_title">SETTINGS</string>
     <string name="roam_settings">Walks over your other apps. Shows a small “%1$s is roaming” notification while out.</string>
+    <string name="cheer">Kind words</string>
+    <string name="cheer_sub">Now and then it says something encouraging, here and while roaming.</string>
     <string name="purr">Purring</string>
     <string name="purr_sub">Your phone purrs and rumbles softly while you pet it.</string>
 
+    <string name="roam_size">Size while roaming</string>
     <string name="roam_channel">Roaming</string>
     <string name="roaming">%1$s is roaming</string>
     <string name="roaming_sub">Tap to open Gato</string>
@@ -199,6 +202,35 @@
         <item>independent</item>
         <item>likes a fuss</item>
         <item>begs for cuddles, purrs long</item>
+    </string-array>
+    <string-array name="cheers_morning">
+        <item>Good morning!</item>
+        <item>A new day, you’ve got this</item>
+        <item>Stretch first, then go</item>
+        <item>One step at a time</item>
+        <item>Glad you’re up</item>
+    </string-array>
+    <string-array name="cheers_day">
+        <item>You’ve got this!</item>
+        <item>Doing great!</item>
+        <item>Small steps count</item>
+        <item>Breathe in, breathe out</item>
+        <item>I believe in you</item>
+        <item>Slow is fine</item>
+        <item>Keep going!</item>
+    </string-array>
+    <string-array name="cheers_evening">
+        <item>You did enough today</item>
+        <item>Good job today</item>
+        <item>Time to slow down</item>
+        <item>I’m on your side</item>
+        <item>Rest counts too</item>
+    </string-array>
+    <string-array name="cheers_night">
+        <item>Sleep well soon</item>
+        <item>Tomorrow is a new day</item>
+        <item>It can wait till morning</item>
+        <item>Curl up and rest</item>
     </string-array>
     <string-array name="cat_names">
         <item>Miso</item>

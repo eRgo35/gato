@@ -54,17 +54,30 @@ val PURRING = setOf(Pose.PET, Pose.BUMP, Pose.KNEAD)
 const val SNEEZE_TICKS = 18
 const val DIZZY_TICKS = 28
 
+/**
+ * Which encouraging line it says at [tick], counting up, or null for none: from tick [first], once every
+ * [every] ticks, for [CHEER_TICKS], and only while it sits or walks.
+ */
+fun cheerAt(tick: Int, first: Int, every: Int, pose: Pose): Int? {
+    val t = tick - first
+    return if (t >= 0 && t % every < CHEER_TICKS && (pose == Pose.IDLE || pose == Pose.WALK)) t / every else null
+}
+
+const val CHEER_TICKS = 48
+
 /** What the home-screen buttons start. */
 enum class Act { NONE, PET, FEED, PLAY }
 
 /**
- * The home-screen cat, one value per tick (125 ms). x is its offset from the screen centre in dp,
- * moved in steps of 10. Every action interrupts whatever it was doing.
+ * The home-screen cat, one value per tick (125 ms). x is its offset from the screen centre and y how far
+ * it has walked up from its usual place, both in dp and moved in steps of 10. Every action interrupts whatever it was doing.
  */
 data class Home(
     val tick: Int = 0,
     val x: Int = 0,
+    val y: Int = 0,
     val target: Int? = null,
+    val targetY: Int = 0,
     val wait: Int = 24,
     val left: Boolean = false,
     val act: Act = Act.NONE,
@@ -72,8 +85,9 @@ data class Home(
     val until: Int = 0,
     val night: Boolean = false,
     val pokeUntil: Int = -1,
-    /** In PLAY: where the red dot is, as an offset like [x]; null until it is dragged. */
+    /** In PLAY: where the red dot is, as offsets like [x] and [y]; null until it is dragged. */
     val dot: Int? = null,
+    val dotY: Int = 0,
     /** One of its own moves (yawn, groom, a nap...), chosen by its nature, until [moveUntil]. */
     val move: Pose? = null,
     val moveUntil: Int = 0,
@@ -148,22 +162,25 @@ data class Home(
 
     fun toggleNight(): Home = copy(night = !night, act = Act.NONE, pokeUntil = -1, target = null, dot = null, move = null)
 
-    /** The red dot moved to [to] (an offset like [x]). */
-    fun moveDot(to: Int): Home = if (act != Act.PLAY) this else copy(dot = to, until = tick + PLAY_TICKS)
+    /** The red dot moved to [to], [up] (offsets like [x] and [y]). */
+    fun moveDot(to: Int, up: Int = 0): Home = if (act != Act.PLAY) this else copy(dot = to, dotY = up, until = tick + PLAY_TICKS)
+
+    private fun towards(goal: Int, goalY: Int) =
+        copy(x = x + (goal - x).coerceIn(-10, 10), y = y + (goalY - y).coerceIn(-10, 10))
 
     /**
-     * One tick. [reach] is how far from the centre it may walk; [wander] = false (reduced motion)
+     * One tick. [reach] is how far from the centre it may walk and [room] how far up; [wander] = false (reduced motion)
      * keeps it in place. Between walks its [nature] picks its moves; [signature] is its favourite.
      */
-    fun step(random: Random, reach: Int = 80, wander: Boolean = true, nature: Nature = Nature(), signature: String = ""): Home {
+    fun step(random: Random, reach: Int = 80, room: Int = 0, wander: Boolean = true, nature: Nature = Nature(), signature: String = ""): Home {
         var s = copy(tick = tick + 1)
         if (s.move != null && s.tick >= s.moveUntil) s = s.copy(move = null, wait = nature.restTicks(random))
         if (s.act != Act.NONE && s.tick >= s.until) s = s.copy(act = Act.NONE, target = null, dot = null)
         if (s.act == Act.PLAY && s.dot != null) {
             val goal = (s.dot / 10 * 10).coerceIn(-reach, reach)
-            if (abs(goal - s.x) < 10) return s.copy(target = null)
-            val nx = s.x + if (goal > s.x) 10 else -10
-            return s.copy(x = nx, target = goal, left = goal < s.x)
+            val goalY = (s.dotY / 10 * 10).coerceIn(0, room)
+            if (abs(goal - s.x) < 10 && abs(goalY - s.y) < 10) return s.copy(target = null)
+            return s.towards(goal, goalY).copy(target = goal, targetY = goalY, left = if (goal == s.x) s.left else goal < s.x)
         }
         if (s.act != Act.NONE || s.night || s.poking || s.move != null) {
             return if (s.target != null) s.copy(target = null, wait = 24) else s
@@ -178,11 +195,12 @@ data class Home(
             if (!wander) return s.copy(wait = nature.restTicks(random))
             var goal: Int
             do { goal = 10 * (random.nextInt(-8, 9)) } while (goal == s.x || abs(goal) > reach)
-            return s.copy(wait = 0, target = goal, left = goal < s.x)
+            // Now and then it also walks up the screen, or back down.
+            val goalY = if (room > 0 && random.nextInt(5) < 2) 10 * random.nextInt(room / 10 + 1) else s.y.coerceAtMost(room)
+            return s.copy(wait = 0, target = goal, targetY = goalY, left = goal < s.x)
         }
-        val nx = s.x + if (t > s.x) 10 else -10
-        return if (nx == t) s.copy(x = nx, target = null, wait = nature.restTicks(random))
-        else s.copy(x = nx)
+        val n = s.towards(t, s.targetY)
+        return if (n.x == t && n.y == s.targetY) n.copy(target = null, wait = nature.restTicks(random)) else n
     }
 
     companion object {
@@ -198,12 +216,16 @@ data class Home(
 
 /**
  * The roaming cat on top of other apps. x is its left edge in dp along the bottom of the screen.
+ * Now and then it climbs [up] from its line for a while and comes back.
  * It walks 3 dp a tick, turns at the edges and now and then stops: to sit (and, sitting long enough, nap)
  * or to do one of its moves. Sleepy natures stop more often.
  */
 data class Roam(
     val tick: Int = 0,
     val x: Int = 30,
+    /** How far above its line it is, and is heading, in dp. */
+    val up: Int = 0,
+    val upGoal: Int = 0,
     val dir: Int = 1,
     val rest: Int = 0,
     val idle: Int = 0,
@@ -237,7 +259,7 @@ data class Roam(
         else -> this
     }
 
-    fun step(random: Random, width: Int, nature: Nature = Nature(), signature: String = ""): Roam {
+    fun step(random: Random, width: Int, nature: Nature = Nature(), signature: String = "", room: Int = 0): Roam {
         var s = copy(tick = tick + 1)
         if (s.busy != null && s.tick >= s.busyUntil) s = s.copy(busy = null, rest = 0, idle = 0)
         if (s.flying || s.dragging || s.busy != null) return s
@@ -245,6 +267,8 @@ data class Roam(
         var nx = s.x + 3 * s.dir
         var d = s.dir
         if (nx >= width || nx <= 0) { d = -d; nx = nx.coerceIn(0, width) }
+        if (s.up != s.upGoal) s = s.copy(up = s.up + (s.upGoal - s.up).coerceIn(-2, 2))
+        else if (room >= 40 && random.nextFloat() < 0.006f) s = s.copy(upGoal = if (s.up > 0) 0 else 40 + random.nextInt(room - 39))
         if (random.nextFloat() < 0.005f + (100 - nature.energy) * 0.0001f) {
             val p = nature.pickMove(random, signature)
             if (p != Pose.WALK && p != Pose.SLEEP) return s.copy(x = nx, dir = d).react(p, nature.moveTicks(p))

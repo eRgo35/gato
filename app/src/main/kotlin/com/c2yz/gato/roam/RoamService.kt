@@ -1,10 +1,19 @@
 package com.c2yz.gato.roam
 
+import com.c2yz.gato.ui.cheerLine
+import com.c2yz.gato.ui.SpeechBubble
+import com.c2yz.gato.cat.cheerAt
+import android.content.IntentFilter
+import android.content.Context
+import android.content.BroadcastReceiver
 import kotlin.math.sqrt
 import com.c2yz.gato.cat.onFace
 import com.c2yz.gato.cat.SNEEZE_TICKS
 import com.c2yz.gato.cat.PURRING
+import com.c2yz.gato.cat.Genes
 import com.c2yz.gato.cat.Home
+import com.c2yz.gato.cat.build
+import com.c2yz.gato.cat.resolve
 import com.c2yz.gato.cat.GRID_W
 import com.c2yz.gato.cat.GRID_H
 import com.c2yz.gato.cat.DIZZY_TICKS
@@ -22,6 +31,9 @@ import android.app.Service
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
@@ -107,12 +119,16 @@ class RoamService : Service() {
     private var dragging by mutableStateOf(false)
     private var snapped by mutableStateOf(false)
     private lateinit var catParams: WindowManager.LayoutParams
-    private var wasVisible = true
+    private var wasVisible = false
     private var catSpin by mutableFloatStateOf(0f)
     private var fall: Fall? = null
     private lateinit var purr: Purr
     private lateinit var senses: Senses
     private var purring = false
+
+    /** The size of the cat's window in dp. */
+    private val catW get() = (GRID_W * settings.roamCell).roundToInt()
+    private val catH get() = (GRID_H * settings.roamCell).roundToInt()
 
     private val density get() = resources.displayMetrics.density
     private fun dp(v: Int) = (v * density).roundToInt()
@@ -132,11 +148,14 @@ class RoamService : Service() {
         )
         addTarget()
         addCat()
-        handler.post(tick)
+        registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) })
+        onAppVisible = { handler.post(::refresh) }
+        refresh()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         settings = Prefs.load(this)
+        resize()
         when (intent?.action) {
             ACTION_STOP -> {
                 Prefs.save(this, settings.copy(roam = false))
@@ -155,16 +174,15 @@ class RoamService : Service() {
         hidden = h
         stopFall()
         val v = catView ?: return
-        if (h) {
-            v.visibility = View.GONE
-        } else {
+        if (!h) {
             // Back where it last sat, not on the ×.
             catScale = 1f
+            roam = roam.copy(up = 0, upGoal = 0)
             catParams.x = dp(roam.x)
             catParams.y = dp(settings.roamY)
             wm.updateViewLayout(v, catParams)
-            v.visibility = if (appVisible) View.GONE else View.VISIBLE
         }
+        refresh()
     }
 
     /** Dropped on the ×: a puff, then it is gone until the notification brings it back. */
@@ -179,10 +197,13 @@ class RoamService : Service() {
     }
 
     override fun onDestroy() {
+        onAppVisible = null
+        unregisterReceiver(screen)
         handler.removeCallbacksAndMessages(null)
         stopFall()
         senses.stop()
         purr.stop()
+        hush()
         catView?.let { wm.removeView(it) }
         catView = null
         targetView?.let { wm.removeView(it) }
@@ -202,6 +223,7 @@ class RoamService : Service() {
         val name = settings.displayName(getString(R.string.default_name))
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
+            .setLargeIcon(portrait(settings.genes))
             .setContentTitle(getString(if (hidden) R.string.hiding else R.string.roaming, name))
             .setContentText(getString(if (hidden) R.string.hiding_sub else R.string.roaming_sub))
             .setContentIntent(open)
@@ -220,25 +242,115 @@ class RoamService : Service() {
         return Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_notification), getString(label), pi).build()
     }
 
+    private val screen = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) = refresh()
+    }
+    private var walking = false
+    private var bubble: ComposeView? = null
+    private var bubbleRight = false
+    /** The number of the line last said or tapped away: each is said once. */
+    private var said = -1
+    private val firstCheer = Random.nextInt(1000)
+
+    /**
+     * Something changed that decides whether the cat is out: Gato itself, the screen or the notification.
+     * Out of sight nothing runs at all: no ticks, no motion sensor, no sound.
+     */
+    private fun refresh() {
+        val visible = appVisible
+        // Coming back out after the app: pick up a new name, coat, size or purr setting.
+        if (wasVisible && !visible) {
+            val now = Prefs.load(this)
+            if (now != settings) {
+                settings = now
+                resize()
+                startForeground()
+            }
+        }
+        wasVisible = visible
+        catView?.visibility = if (visible || hidden) View.GONE else View.VISIBLE
+        val out = !visible && !hidden && getSystemService(PowerManager::class.java).isInteractive
+        if (out == walking) return
+        walking = out
+        if (out) {
+            senses.start()
+            handler.post(tick)
+        } else {
+            handler.removeCallbacks(tick)
+            senses.stop()
+            purrAlong(false)
+            hush()
+        }
+    }
+
     private val tick = object : Runnable {
         override fun run() {
             handler.postDelayed(this, TICK_MS)
-            val visible = appVisible
-            if (visible != wasVisible) {
-                wasVisible = visible
-                // Coming back out after the app: pick up a new name, coat or purr setting.
-                if (!visible) settings = Prefs.load(this@RoamService)
-                catView?.visibility = if (visible || hidden) View.GONE else View.VISIBLE
-            }
-            val out = !visible && !hidden && getSystemService(PowerManager::class.java).isInteractive
-            // Out of sight it feels nothing and keeps quiet.
-            if (out) senses.start() else senses.stop()
-            purrAlong(out && settings.purr && roam.pose in PURRING)
-            if (!out) return
-            roam = roam.step(Random.Default, widthDp() - CAT_W, settings.nature, settings.genes.move)
+            purrAlong(settings.purr && roam.pose in PURRING)
+            // It climbs at most a third of the way up the screen.
+            val heightDp = (resources.displayMetrics.heightPixels / density).toInt()
+            val room = (heightDp - catH - settings.roamY).coerceIn(0, heightDp / 3)
+            roam = roam.step(Random.Default, widthDp() - catW, settings.nature, settings.genes.move, room)
             if (!roam.dragging && !roam.flying) place()
+            cheer()
         }
     }
+
+    /** Every half an hour it says something encouraging for a few seconds; a tap sends the bubble away. */
+    private fun cheer() {
+        val n = if (settings.cheer) cheerAt(roam.tick, CHEER_FIRST, CHEER_EVERY, roam.pose) else null
+        if (n == null) return hush()
+        if (bubble == null && n != said) {
+            said = n
+            val line = cheerLine(this, firstCheer + n)
+            bubbleRight = roam.x + catW / 2 > widthDp() / 2
+            bubble = ComposeView(this).apply {
+                owner.attach(this)
+                setContent { SpeechBubble(line, tailRight = bubbleRight) }
+                setOnClickListener { hush() }
+                addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> handler.post(::placeBubble) }
+                wm.addView(this, overlayParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT).at(this))
+            }
+        }
+        placeBubble()
+    }
+
+    /** Over the cat's ear, on the side where the screen has room for it. */
+    private fun WindowManager.LayoutParams.at(v: View) = apply {
+        val middle = catParams.x + dp(catW) / 2
+        x = (if (bubbleRight) middle - v.width else middle).coerceIn(0, (resources.displayMetrics.widthPixels - v.width).coerceAtLeast(0))
+        // The top quarter of the sprite is empty.
+        y = catParams.y + dp(catH) * 3 / 4
+        // Until it has been measured it would show in the wrong place.
+        alpha = if (v.width == 0) 0f else 1f
+    }
+
+    private fun placeBubble() {
+        val v = bubble ?: return
+        val p = v.layoutParams as WindowManager.LayoutParams
+        val x = p.x; val y = p.y; val alpha = p.alpha
+        p.at(v)
+        if (p.x != x || p.y != y || p.alpha != alpha) wm.updateViewLayout(v, p)
+    }
+
+    private fun hush() {
+        bubble?.let { wm.removeView(it) }
+        bubble = null
+    }
+
+    /** Gives the cat's window the size from Settings. */
+    private fun resize() {
+        val v = catView ?: return
+        if (catParams.width == dp(catW)) return
+        catParams.width = dp(catW)
+        catParams.height = dp(catH)
+        wm.updateViewLayout(v, catParams)
+    }
+
+    /** Let go in the air: it walks down (or up) to its line from here. */
+    private fun fromHere() = roam.copy(
+        x = (catParams.x / density).toInt(), up = (catParams.y / density).toInt() - settings.roamY, upGoal = 0,
+    )
 
     private fun purrAlong(on: Boolean) {
         if (on && !purring) purr.start()
@@ -252,8 +364,10 @@ class RoamService : Service() {
     private fun place() {
         val v = catView ?: return
         val x = dp(roam.x)
-        if (catParams.x != x) {
+        val y = dp(settings.roamY + roam.up)
+        if (catParams.x != x || catParams.y != y) {
             catParams.x = x
+            catParams.y = y
             wm.updateViewLayout(v, catParams)
         }
     }
@@ -267,7 +381,7 @@ class RoamService : Service() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun addCat() {
-        catParams = overlayParams(dp(CAT_W), dp(CAT_H)).apply {
+        catParams = overlayParams(dp(catW), dp(catH)).apply {
             x = dp(roam.x)
             y = dp(settings.roamY)
         }
@@ -276,7 +390,7 @@ class RoamService : Service() {
             setContent {
                 val scale by animateFloatAsState(catScale, if (catScale == 0f) tween(240) else pop(), label = "cat")
                 PixelCat(
-                    roam.pose, roam.frame, settings.genes, 3.dp,
+                    roam.pose, roam.frame, settings.genes, settings.roamCell.dp,
                     // Mirrored, its Zs would be backwards.
                     left = roam.left && roam.pose != Pose.SLEEP,
                     modifier = Modifier.graphicsLayer {
@@ -285,9 +399,7 @@ class RoamService : Service() {
                 )
             }
             contentDescription = getString(R.string.poke, settings.displayName(getString(R.string.default_name)))
-            visibility = if (appVisible) View.GONE else View.VISIBLE
         }
-        wasVisible = appVisible
         val slop = ViewConfiguration.get(this).scaledTouchSlop
         var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moved = false
         var held = false; var tapped = 0L; var touchX = 0f; var touchY = 0f
@@ -295,8 +407,8 @@ class RoamService : Service() {
         val hold = Runnable {
             held = true
             // Touch positions inside the cat's own window, turned into cells of the sprite.
-            val x = touchX / dp(CAT_W) * GRID_W
-            roam = roam.react(if (onFace(x, touchY / dp(CAT_H) * GRID_H)) Pose.SLOWBLINK else Pose.KNEAD, Home.FOREVER)
+            val x = touchX / dp(catW) * GRID_W
+            roam = roam.react(if (onFace(x, touchY / dp(catH) * GRID_H)) Pose.SLOWBLINK else Pose.KNEAD, Home.FOREVER)
         }
         v.setOnTouchListener { view, e ->
             // Measured on the screen: the window itself moves along with the finger.
@@ -323,15 +435,15 @@ class RoamService : Service() {
                     }
                     if (moved) {
                         val m = resources.displayMetrics
-                        val x = (startX + dx.roundToInt()).coerceIn(0, m.widthPixels - dp(CAT_W))
-                        val y = (startY + dy.roundToInt()).coerceIn(0, m.heightPixels - dp(CAT_H))
+                        val x = (startX + dx.roundToInt()).coerceIn(0, m.widthPixels - dp(catW))
+                        val y = (startY + dy.roundToInt()).coerceIn(0, m.heightPixels - dp(catH))
                         // Close enough to the × and the cat snaps onto it, shrunk, ready to go.
                         val tx = m.widthPixels / 2f
                         val ty = dp(TARGET_UP).toFloat()
-                        snapped = hypot(x + dp(CAT_W) / 2f - tx, y + dp(CAT_H) / 2f - ty) < dp(SNAP)
+                        snapped = hypot(x + dp(catW) / 2f - tx, y + dp(catH) / 2f - ty) < dp(SNAP)
                         catScale = if (snapped) 0.62f else 1f
-                        catParams.x = if (snapped) (tx - dp(CAT_W) / 2f).roundToInt() else x
-                        catParams.y = if (snapped) (ty - dp(CAT_H) / 2f).roundToInt() else y
+                        catParams.x = if (snapped) (tx - dp(catW) / 2f).roundToInt() else x
+                        catParams.y = if (snapped) (ty - dp(catH) / 2f).roundToInt() else y
                         wm.updateViewLayout(view, catParams)
                     }
                 }
@@ -347,8 +459,8 @@ class RoamService : Service() {
                     } else if (moved && hypot(vx, vy) > dp(FLING) && ValueAnimator.areAnimatorsEnabled()) {
                         throwCat(vx, vy)
                     } else if (moved) {
-                        roam = roam.copy(dragging = false, x = (catParams.x / density).toInt()).react(Pose.SURPRISE, 12)
                         settings = settings.copy(roamY = (catParams.y / density).toInt())
+                        roam = fromHere().copy(dragging = false).react(Pose.SURPRISE, 12)
                         Prefs.save(this, Prefs.load(this).copy(roamY = settings.roamY))
                     } else {
                         view.performClick()
@@ -367,7 +479,7 @@ class RoamService : Service() {
                     roam = roam.release()
                     if (moved) {
                         endDrag()
-                        roam = roam.copy(dragging = false)
+                        roam = fromHere().copy(dragging = false)
                         if (snapped) { snapped = false; setHidden(false) }
                     }
                 }
@@ -403,12 +515,12 @@ class RoamService : Service() {
     /** Thrown at [vx], [vy] px/s (up is positive): it turns over once in the air and lands on its feet where it walks. */
     private fun throwCat(vx: Float, vy: Float) {
         val m = resources.displayMetrics
-        val floor = dp(settings.roamY).coerceAtMost(m.heightPixels - dp(CAT_H))
+        val floor = dp(settings.roamY).coerceAtMost(m.heightPixels - dp(catH))
         roam = roam.copy(dragging = false, flying = true, dir = if (vx < 0) -1 else 1)
         val f = Fall(
             catParams.x.toFloat(), catParams.y.toFloat(), vx.coerceIn(-dp(MAX_THROW).toFloat(), dp(MAX_THROW).toFloat()),
             vy.coerceIn(-dp(MAX_THROW).toFloat(), dp(MAX_THROW).toFloat()), dp(GRAVITY).toFloat(),
-            floor.toFloat(), (m.widthPixels - dp(CAT_W)).toFloat(), (m.heightPixels - dp(CAT_H)).toFloat(),
+            floor.toFloat(), (m.widthPixels - dp(catW)).toFloat(), (m.heightPixels - dp(catH)).toFloat(),
         )
         fall = f
         catScale = 0.85f // room to turn inside its own window
@@ -432,15 +544,18 @@ class RoamService : Service() {
         fall = null
         catSpin = 0f
         catScale = 1f
-        roam = roam.copy(flying = false, x = (catParams.x / density).toInt())
+        roam = fromHere().copy(flying = false)
     }
 
     companion object {
         /** Set by MainActivity: the cat stays out of sight while the app itself is on screen. */
-        @Volatile var appVisible = false
+        var appVisible = false
+            set(v) { field = v; onAppVisible?.invoke() }
+        private var onAppVisible: (() -> Unit)? = null
         private const val CHANNEL = "roam"
-        private const val CAT_W = 96
-        private const val CAT_H = 84
+        /** Five minutes, then half an hour, in ticks. */
+        private const val CHEER_FIRST = 2400
+        private const val CHEER_EVERY = 14400
         private const val TARGET_W = 180
         private const val TARGET_H = 180
         /** How far up from the bottom the middle of the × sits, and how near it must come to snap. */
@@ -528,4 +643,24 @@ private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner, ViewModelS
         v.setViewTreeSavedStateRegistryOwner(this)
         v.setViewTreeViewModelStoreOwner(this)
     }
+}
+
+/** The user's own cat on the app's yellow, for the notification. */
+internal fun portrait(genes: Genes): Bitmap {
+    val cat = build(Pose.IDLE, 0, resolve(genes))
+    val left = cat.minOf { it.x }; val right = cat.maxOf { it.x + it.w }
+    val top = cat.minOf { it.y }; val bottom = cat.maxOf { it.y + it.h }
+    val cell = 6
+    val side = (maxOf(right - left, bottom - top) + 4) * cell
+    val dx = (side - (right - left) * cell) / 2 - left * cell
+    val dy = (side - (bottom - top) * cell) / 2 - top * cell
+    val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.drawColor(0xFFFFCF3F.toInt())
+    val paint = Paint()
+    for (r in cat) {
+        paint.color = r.color.toInt()
+        canvas.drawRect((dx + r.x * cell).toFloat(), (dy + r.y * cell).toFloat(), (dx + (r.x + r.w) * cell).toFloat(), (dy + (r.y + r.h) * cell).toFloat(), paint)
+    }
+    return bitmap
 }

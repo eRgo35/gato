@@ -20,7 +20,7 @@
   <img src="docs/images/readme/showcase.png" width="100%" alt="Gato on four phones: Miso kneading and purring under a finger; chasing the red dot in Play; the cat maker's personality sliders for energy, playful, chatty and cuddly; and the cat roaming over the Clock app, sitting on the dock">
 </p>
 
-<p align="center"><sub>Real captures of Gato 1.2 on an Android emulator, from the <a href="docs/store/">store kit</a>.</sub></p>
+<p align="center"><sub>Real captures of Gato 1.3 on an Android emulator, from the <a href="docs/store/">store kit</a>.</sub></p>
 
 ## Why Gato
 
@@ -31,13 +31,15 @@ everything stays on your phone.
 ## What it does
 
 - **Play with it:** stroke it to pet (your phone purrs too), feed it, move a red dot for it to chase, let it nap
-  or wake it up. Tap it for a head bump, double-tap its nose, hold a finger on it, shake the phone. It also yawns, grooms, pounces at flies, chats and begs for cuddles on its own.
+  or wake it up. Tap it for a head bump, double-tap its nose, hold a finger on it, shake the phone. It also
+  yawns, grooms, pounces at flies, chats and begs for cuddles on its own.
 - **Make your own cat:** a random cat is rolled on first start. Change its fur, pattern, body, coat, ears, tail and
   eyes, and tune its personality with sliders (energy, playful, chatty, cuddly) and a favourite move it does twice as
   often.
-- **Let it roam** (off by default): it walks over your other apps and naps on the dock. It answers the
+- **Let it roam** (off by default): it walks over your other apps and naps there. It answers the
   same touches there, and lands on its feet when thrown. Hide it from the notification, or drag it onto
-  the **×** like a chat bubble when you need the full screen.
+  the **×** like a chat bubble when you need the full screen. Its size is yours to pick, in 10 steps.
+- **Kind words** (off by default): now and then it says something encouraging that fits the time of the day.
 - **English and Polish**, following your phone's language.
 
 ## How it works

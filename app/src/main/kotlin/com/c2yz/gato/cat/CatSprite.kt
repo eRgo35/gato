@@ -37,7 +37,7 @@ val FURS: Map<String, Fur> = linkedMapOf(
     "cocoa" to Fur(0xFF5A3E2B, 0xFF3D2A1C, 0xFFE8D2B8, 0xFFE9A0A0, 0xFFFF9FB0, 0xFF2A1C12),
     "coal" to Fur(0xFF41414F, 0xFF30303C, 0xFFC9C9D6, 0xFFFF9FC0, 0xFFFF7FA6, 0xFFFF9FC0),
 )
-val EYES: Map<String, Long> = linkedMapOf("ink" to INK, "gold" to 0xFFFFD23F, "green" to 0xFF9BE15D, "blue" to 0xFF3D8BFD)
+val EYES: Map<String, Long> = linkedMapOf("ink" to INK, "gold" to 0xFFD99A00, "green" to 0xFF4C9A3F, "blue" to 0xFF2F6FCE)
 
 /**
  * Every cat is a small set of choices, one per gene; [resolve] turns them into what [build] draws.
@@ -536,14 +536,17 @@ fun build(pose: Pose, t: Int, c: Look, toyDot: Boolean = true): List<Px> {
     c.stripe?.let {
         t(13 + l, 12 + sq, 1, 2, it); t(15 + l, 12 + sq, 2, 1, it); t(18 + l, 12 + sq, 1, 2, it)
     }
+    // A coloured iris has an ink pupil, so the eyes hold their shape on any fur.
+    fun eye(x: Int, y: Int, h: Int) {
+        t(x, y, 2, h, c.eye)
+        if (c.eye == INK) t(x, y, 1, h - 2, WHITE) else t(x + 1, y, 1, h - 1, INK)
+        // Black eyes on dark fur get a second glint, or they vanish.
+        if (c.eye == INK && c.lid != INK) t(x + 1, 18, 1, 1, c.lid)
+    }
     for (ex in intArrayOf(11, 19)) {
         val x = ex + l
         when (s.eyes) {
-            Eyes.OPEN -> { 
-                t(x, 16, 2, 3, c.eye); t(x, 16, 1, 1, WHITE)
-                // Black eyes on dark fur get a second glint, or they vanish.
-                if (c.eye == INK && c.lid != INK) t(x + 1, 18, 1, 1, c.lid)
-            }
+            Eyes.OPEN -> eye(x, 16, 3)
             Eyes.BLINK -> t(x, 18, 2, 1, c.lid)
             Eyes.HAPPY -> { t(x - 1, 17, 1, 1, c.lid); t(x, 16, 2, 1, c.lid); t(x + 2, 17, 1, 1, c.lid) }
             Eyes.CLOSED -> { t(x - 1, 17, 1, 1, c.lid); t(x, 18, 2, 1, c.lid); t(x + 2, 17, 1, 1, c.lid) }
@@ -553,7 +556,7 @@ fun build(pose: Pose, t: Int, c: Look, toyDot: Boolean = true): List<Px> {
                 t(x0, 15, 1, 1, c.lid); t(x0 + 2, 15, 1, 1, c.lid); t(x0 + 1, 16, 1, 1, c.lid)
                 t(x0, 17, 1, 1, c.lid); t(x0 + 2, 17, 1, 1, c.lid)
             }
-            Eyes.WIDE -> { t(x, 15, 2, 4, c.eye); t(x, 15, 1, 2, WHITE); if (c.eye == INK && c.lid != INK) t(x + 1, 18, 1, 1, c.lid) }
+            Eyes.WIDE -> eye(x, 15, 4)
         }
     }
     val bw = if (s.blush == 2) 3 else 2

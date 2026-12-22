@@ -38,7 +38,10 @@ class Senses(private val ctx: Context, private val onShake: () -> Unit, private 
         on = true
         charging = null
         ctx.registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensors.registerListener(motion, it, SensorManager.SENSOR_DELAY_UI) }
+        sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { 
+            // Where the hardware can, readings are handed over twice a second instead of waking the app for each.
+            sensors.registerListener(motion, it, SensorManager.SENSOR_DELAY_UI, 500_000)
+         }
     }
 
     fun stop() {

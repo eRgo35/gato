@@ -7,6 +7,29 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3] - 2026-12-22
+
+### Added
+
+- The roaming notification shows your own cat, and follows its new look and name.
+- The cat also walks up and down, at home and while roaming, and chases the red
+  dot up the screen.
+- A size slider for the roaming cat, in 10 steps.
+- Kind words: now and then the cat says something encouraging that fits the time
+  of the day. Off until you turn it on in Settings.
+
+### Changed
+
+- Gold, green and blue eyes are calmer and have a pupil, so they show on any fur.
+- The speech bubble is drawn in pixels like the cat.
+- The roaming cat uses less battery: it is redrawn only when its picture changes,
+  and nothing runs while it is hidden or the screen is off.
+
+### Fixed
+
+- The personality sliders stay put while the summary above them changes.
+- No thin line between the border and the shadow of buttons.
+
 ## [1.2] - 2026-12-22
 
 ### Added
@@ -62,6 +85,7 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the dock.
 - English and Polish.
 
-[Unreleased]: https://github.com/eRgo35/gato/compare/v1.2...HEAD
+[Unreleased]: https://github.com/eRgo35/gato/compare/v1.3...HEAD
+[1.3]: https://github.com/eRgo35/gato/compare/v1.2...v1.3
 [1.2]: https://github.com/eRgo35/gato/compare/v1.1...v1.2
 [1.1]: https://github.com/eRgo35/gato/tree/v1.1

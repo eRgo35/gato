@@ -35,8 +35,11 @@ IT ANSWERS YOUR TOUCH
 MAKE YOUR OWN CAT
 Start from a random cat or one of eight ready ones (Ginger, Snow, Coal, Tux, Patch, Mochi, Fluff, Bun), then change its fur, pattern, body, coat, ears, tail and eyes. Four sliders set its personality: sleepy or hyper, lazy or a hunter, quiet or a talker, aloof or a lap cat. Pick its favourite move and it does it twice as often. You can change all of it later in Settings.
 
+KIND WORDS (OPTIONAL)
+Now and then it says something encouraging that fits the time of the day. Rarely, and only if you turn it on.
+
 LET IT ROAM (OPTIONAL)
-Turn on "Let it roam" and it walks over your other apps. It answers the same touches there, and if you throw it, it lands on its feet. A small "Miso is roaming" notification shows while it is out. Hide it or stop it from the notification, or drag it to the × at the bottom of the screen when you need the full screen for a while. Roaming is off until you turn it on.
+Turn on "Let it roam" and it walks over your other apps. It answers the same touches there, and if you throw it, it lands on its feet. A small "Miso is roaming" notification shows while it is out. Hide it or stop it from the notification, or drag it to the × at the bottom of the screen when you need the full screen for a while. Pick its size in 10 steps, for a small phone or a big tablet. Roaming is off until you turn it on.
 
 PRIVATE BY DESIGN
 • Works offline: the app has no internet access.
@@ -79,8 +82,11 @@ REAGUJE NA DOTYK
 STWÓRZ SWOJEGO KOTA
 Zacznij od losowego kota albo jednego z ośmiu gotowych (Ginger, Snow, Coal, Tux, Patch, Mochi, Fluff, Bun), a potem zmień mu futro, wzór, sylwetkę, sierść, uszy, ogon i oczy. Cztery suwaki ustawiają charakter: śpioch czy wulkan, leń czy łowca, cichy czy gaduła, chłodny czy przylepa. Wybierz mu ulubiony ruch, a będzie go robić dwa razy częściej. Wszystko zmienisz później w Ustawieniach.
 
+DOBRE SŁOWO (OPCJONALNIE)
+Od czasu do czasu mówi coś miłego, pasującego do pory dnia. Rzadko i tylko, jeśli to włączysz.
+
 NIECH SPACERUJE (OPCJONALNIE)
-Włącz „Niech spaceruje”, a kot zacznie chodzić po innych aplikacjach. Reaguje tam na te same gesty, a rzucony ląduje na łapach. Gdy spaceruje, widać małe powiadomienie „Miso spaceruje”. Schowasz go lub zatrzymasz z powiadomienia albo przeciągniesz na × na dole ekranu, gdy na chwilę potrzebujesz całego ekranu. Spacery są wyłączone, dopóki ich nie włączysz.
+Włącz „Niech spaceruje”, a kot zacznie chodzić po innych aplikacjach. Reaguje tam na te same gesty, a rzucony ląduje na łapach. Gdy spaceruje, widać małe powiadomienie „Miso spaceruje”. Schowasz go lub zatrzymasz z powiadomienia albo przeciągniesz na × na dole ekranu, gdy na chwilę potrzebujesz całego ekranu. Rozmiar wybierzesz w 10 stopniach, na mały telefon i na duży tablet. Spacery są wyłączone, dopóki ich nie włączysz.
 
 PRYWATNOŚĆ OD POCZĄTKU
 • Działa offline: aplikacja nie ma dostępu do internetu.
