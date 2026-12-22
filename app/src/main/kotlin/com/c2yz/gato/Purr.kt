@@ -3,6 +3,7 @@ package com.c2yz.gato
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
 import android.os.VibrationEffect
@@ -14,20 +15,24 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** A soft purr, heard and felt, while it is being petted. The sound keeps quiet when the phone is on silent. */
+/**
+ * A soft purr, felt and, if wanted, heard, while it is being petted. The sound follows the media volume,
+ * so the volume keys work on it, and keeps quiet when the phone is on silent or vibrate.
+ */
 class Purr(ctx: Context) {
     private val vibrator: Vibrator? =
         if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator
         else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)
 
+    private val audio = ctx.getSystemService(AudioManager::class.java)
     private var track: AudioTrack? = null
 
     /** Starts the sound; it loops until [stop]. */
     fun start() {
-        if (track != null) return
+        if (track != null || audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
         track = AudioTrack.Builder()
             .setAudioAttributes(
-                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
             )
             .setAudioFormat(
@@ -60,6 +65,8 @@ class Purr(ctx: Context) {
     companion object {
         const val PERIOD_MS = 520L
         const val RATE = 22050
+        /** Its peak, of 1: soft even with the media volume up. */
+        const val LOUDNESS = 0.15f
         private val SOUND by lazy { purrSound() }
     }
 }
@@ -92,5 +99,5 @@ fun purrSound(rate: Int = Purr.RATE): ShortArray {
     breath(0f, 1.1f, 27f, 150f, 0.75f)
     breath(1.2f, 1.25f, 24f, 125f, 1f)
     val peak = out.maxOf { kotlin.math.abs(it) }
-    return ShortArray(out.size) { (out[it] / peak * 0.6f * Short.MAX_VALUE).toInt().toShort() }
+    return ShortArray(out.size) { (out[it] / peak * Purr.LOUDNESS * Short.MAX_VALUE).toInt().toShort() }
 }

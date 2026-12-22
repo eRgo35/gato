@@ -47,7 +47,9 @@
     <string name="cheer">Kind words</string>
     <string name="cheer_sub">Now and then it says something encouraging, here and while roaming.</string>
     <string name="purr">Purring</string>
-    <string name="purr_sub">Your phone purrs and rumbles softly while you pet it.</string>
+    <string name="purr_sub">Your phone rumbles softly while you pet it.</string>
+    <string name="purr_sound">Purring out loud</string>
+    <string name="purr_sound_sub">A quiet purr too. The volume keys set how loud.</string>
 
     <string name="roam_size">Size while roaming</string>
     <string name="roam_channel">Roaming</string>

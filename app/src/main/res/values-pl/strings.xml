@@ -45,7 +45,9 @@
     <string name="cheer">Dobre słowo</string>
     <string name="cheer_sub">Co jakiś czas mówi coś miłego, tutaj i na spacerze.</string>
     <string name="purr">Mruczenie</string>
-    <string name="purr_sub">Telefon cicho mruczy i wibruje, gdy głaszczesz kota.</string>
+    <string name="purr_sub">Telefon lekko wibruje, gdy głaszczesz kota.</string>
+    <string name="purr_sound">Mruczenie na głos</string>
+    <string name="purr_sound_sub">Słychać też ciche mruczenie. Głośność zmienisz przyciskami telefonu.</string>
 
     <string name="roam_size">Rozmiar na spacerze</string>
     <string name="roam_channel">Spacery</string>

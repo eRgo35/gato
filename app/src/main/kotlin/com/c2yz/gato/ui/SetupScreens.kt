@@ -172,6 +172,10 @@ fun SettingsScreen(settings: Settings, onChange: (Settings) -> Unit, onRoam: (Bo
                 SwitchRow(stringResource(R.string.purr), stringResource(R.string.purr_sub), settings.purr) {
                     onChange(settings.copy(purr = it))
                 }
+                DashedLine()
+                SwitchRow(stringResource(R.string.purr_sound), stringResource(R.string.purr_sound_sub), settings.purrSound) {
+                    onChange(settings.copy(purrSound = it))
+                }
             }
         }
 

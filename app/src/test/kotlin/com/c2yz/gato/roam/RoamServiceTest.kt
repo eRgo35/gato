@@ -127,9 +127,10 @@ class RoamServiceTest {
         assertTrue(s.feel(3f, 5400))
     }
 
-    @Test fun thePurrLoopsWithoutAClick() {
+    @Test fun thePurrIsQuietOffByDefaultAndLoopsWithoutAClick() {
         val p = purrSound()
-        assertTrue(p.maxOf { it.toInt() } > 10_000)
+        assertFalse(Settings().purrSound)
+        assertTrue(p.maxOf { it.toInt() } in 3_000..5_500)
         assertTrue(kotlin.math.abs(p.first().toInt()) < 200 && kotlin.math.abs(p.last().toInt()) < 200)
         java.io.File("build/purr.raw").outputStream().use { o -> for (v in p) { o.write(v.toInt()); o.write(v.toInt() shr 8) } }
     }

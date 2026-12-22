@@ -7,6 +7,13 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-22
+
+### Changed
+
+- The purring sound has its own switch in Settings and is off until you turn it
+  on. It is much quieter and follows the media volume, so the volume keys work.
+
 ## [1.3] - 2026-12-22
 
 ### Added
@@ -85,7 +92,8 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the dock.
 - English and Polish.
 
-[Unreleased]: https://github.com/eRgo35/gato/compare/v1.3...HEAD
+[Unreleased]: https://github.com/eRgo35/gato/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/eRgo35/gato/compare/v1.3...v1.3.1
 [1.3]: https://github.com/eRgo35/gato/compare/v1.2...v1.3
 [1.2]: https://github.com/eRgo35/gato/compare/v1.1...v1.2
 [1.1]: https://github.com/eRgo35/gato/tree/v1.1

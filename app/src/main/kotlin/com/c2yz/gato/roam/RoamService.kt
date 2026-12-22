@@ -286,7 +286,7 @@ class RoamService : Service() {
     private val tick = object : Runnable {
         override fun run() {
             handler.postDelayed(this, TICK_MS)
-            purrAlong(settings.purr && roam.pose in PURRING)
+            purrAlong(roam.pose in PURRING)
             // It climbs at most a third of the way up the screen.
             val heightDp = (resources.displayMetrics.heightPixels / density).toInt()
             val room = (heightDp - catH - settings.roamY).coerceIn(0, heightDp / 3)
@@ -353,10 +353,10 @@ class RoamService : Service() {
     )
 
     private fun purrAlong(on: Boolean) {
-        if (on && !purring) purr.start()
+        if (on && !purring && settings.purrSound) purr.start()
         if (!on && purring) purr.stop()
         purring = on
-        if (on && roam.tick % 4 == 0) purr.beat()
+        if (on && settings.purr && roam.tick % 4 == 0) purr.beat()
     }
 
     private fun widthDp() = (resources.displayMetrics.widthPixels / density).toInt()

@@ -1,5 +1,2 @@
-Kot chodzi teraz też w górę i w dół i goni czerwoną kropkę po całym ekranie.
-Wybierz rozmiar spacerującego kota w 10 stopniach.
-Dobre słowo: od czasu do czasu powie coś miłego. Włączysz to w Ustawieniach.
-Powiadomienie o spacerze pokazuje Twojego kota.
-Spokojniejsze kolory oczu, pikselowy dymek i suwaki, które już nie skaczą.
+Domyślnie cisza: dźwięk mruczenia jest teraz wyłączony, dopóki nie włączysz go w Ustawieniach.
+Jest też dużo cichszy, a jego głośność zmienisz przyciskami telefonu.

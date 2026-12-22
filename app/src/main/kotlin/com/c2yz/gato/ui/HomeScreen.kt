@@ -132,11 +132,11 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
                 } } finally { senses.stop() }
             }
         }
-        val petting = home.pose in PURRING && settings.purr
+        val petting = home.pose in PURRING && (settings.purr || settings.purrSound)
         LaunchedEffect(petting, lifecycle) {
             if (petting) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                purr.start()
-                try { while (true) { purr.beat(); delay(Purr.PERIOD_MS) } } finally { purr.stop() }
+                if (settings.purrSound) purr.start()
+                try { while (true) { if (settings.purr) purr.beat(); delay(Purr.PERIOD_MS) } } finally { purr.stop() }
             }
         }
 

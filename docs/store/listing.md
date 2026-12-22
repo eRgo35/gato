@@ -22,7 +22,7 @@ A pixel cat buddy for your phone. Pet it, feed it, play, and let it roam.
 Gato is a small, squarish pixel cat that keeps you company. It has no needs: no hunger bar, no reminders, nothing to look after. Pet it when you feel like it and leave it be when you don't.
 
 PLAY WITH IT
-• Pet: stroke it and it purrs, and your phone purrs with it, out loud too.
+• Pet: stroke it and it purrs, and your phone purrs with it, out loud too if you like.
 • Feed: fish today. It eats for a few seconds.
 • Play: move a finger anywhere and the cat chases the red dot.
 • Nap: it curls up and sleeps until you poke it.
@@ -69,7 +69,7 @@ Pikselowy kot na Twoim telefonie. Głaszcz go, karm, baw się i puść na spacer
 Gato to mały, kanciasty pikselowy kot, który dotrzymuje Ci towarzystwa. Nie ma żadnych potrzeb: żadnego paska głodu, żadnych przypomnień, nic do pilnowania. Głaszcz go, kiedy masz ochotę, a kiedy nie, daj mu spokój.
 
 BAW SIĘ Z NIM
-• Głaskaj: kot mruczy, a telefon razem z nim, także na głos.
+• Głaskaj: kot mruczy, a telefon razem z nim, a jeśli chcesz, to także na głos.
 • Karm: dziś rybka. Je przez kilka sekund.
 • Baw się: przesuwaj palcem gdziekolwiek, a kot goni czerwoną kropkę.
 • Drzemka: zwija się w kłębek i śpi, aż go szturchniesz.

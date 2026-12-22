@@ -14,7 +14,10 @@ data class Settings(
     /** Its personality sliders. */
     val nature: Nature = Nature(),
     val roam: Boolean = false,
+    /** The purr is felt. */
     val purr: Boolean = true,
+    /** The purr is heard. */
+    val purrSound: Boolean = false,
     /** Now and then it says something encouraging. */
     val cheer: Boolean = false,
     val onboarded: Boolean = false,
@@ -41,6 +44,7 @@ object Prefs {
             nature = Nature.decode(p.getString("nature", null)) ?: Nature(),
             roam = p.getBoolean("roam", false),
             purr = p.getBoolean("purr", true),
+            purrSound = p.getBoolean("purrSound", false),
             cheer = p.getBoolean("cheer", false),
             onboarded = p.getBoolean("onboarded", false),
             roamY = p.getInt("roamY", 72),
@@ -63,6 +67,7 @@ object Prefs {
             .remove("coat")
             .putBoolean("roam", s.roam)
             .putBoolean("purr", s.purr)
+            .putBoolean("purrSound", s.purrSound)
             .putBoolean("cheer", s.cheer)
             .putBoolean("onboarded", s.onboarded)
             .putInt("roamY", s.roamY)

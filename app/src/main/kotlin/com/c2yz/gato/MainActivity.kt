@@ -1,5 +1,6 @@
 package com.c2yz.gato
 
+import android.media.AudioManager
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        volumeControlStream = AudioManager.STREAM_MUSIC // the volume keys set how loud it purrs
         settings = Prefs.load(this)
         setContent {
             var inSettings by rememberSaveable { mutableStateOf(false) }
