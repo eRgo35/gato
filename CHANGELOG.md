@@ -7,6 +7,17 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-22
+
+### Changed
+
+- Kind words come when you open the app and when the cat starts roaming, then every
+  2 minutes in the app and every 5 minutes while roaming.
+
+### Removed
+
+- The line of text under the cat on the home screen.
+
 ## [1.3.1] - 2026-12-22
 
 ### Changed
@@ -92,7 +103,8 @@ and Gato adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the dock.
 - English and Polish.
 
-[Unreleased]: https://github.com/eRgo35/gato/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/eRgo35/gato/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/eRgo35/gato/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/eRgo35/gato/compare/v1.3...v1.3.1
 [1.3]: https://github.com/eRgo35/gato/compare/v1.2...v1.3
 [1.2]: https://github.com/eRgo35/gato/compare/v1.1...v1.2

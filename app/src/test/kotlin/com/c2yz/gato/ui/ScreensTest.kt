@@ -61,11 +61,11 @@ class ScreensTest {
     @Test @Config(qualifiers = "pl-w320dp-h640dp-xhdpi")
     fun homeSmallPolish() = shot("home_small_pl") { HomeScreen(named, {}) }
 
-    @Test fun feedShowsItsHint() {
+    @Test fun feedSaysNomNom() {
         shot("home_feed") { HomeScreen(named, {}) }
         compose.onNodeWithText("FEED").performClick()
         compose.mainClock.advanceTimeBy(300)
-        compose.sees("Fish today. It eats for a few seconds.")
+        compose.sees("nom nom")
         compose.onRoot().captureRoboImage("build/shots/home_feed.png")
     }
 }

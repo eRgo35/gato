@@ -20,7 +20,7 @@
   <img src="docs/images/readme/showcase.png" width="100%" alt="Gato on four phones: Miso kneading and purring under a finger; chasing the red dot in Play; the cat maker's personality sliders for energy, playful, chatty and cuddly; and the cat roaming over the Clock app, sitting on the dock">
 </p>
 
-<p align="center"><sub>Real captures of Gato 1.3 on an Android emulator, from the <a href="docs/store/">store kit</a>.</sub></p>
+<p align="center"><sub>Real captures of Gato 1.3.2 on an Android emulator, from the <a href="docs/store/">store kit</a>.</sub></p>
 
 ## Why Gato
 

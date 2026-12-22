@@ -20,20 +20,6 @@
     <string name="say_sleep">zzz…</string>
     <string name="say_surprise">!?</string>
 
-    <string name="hint_idle">Stroke it, or tap it for a head bump.</string>
-    <string name="hint_idle_boop">Double-tap: boop!</string>
-    <string name="hint_idle_hold">Hold a finger on its side and it kneads.</string>
-    <string name="hint_idle_face">Hold a finger on its face and it blinks back.</string>
-    <string name="hint_knead">Making biscuits and purring.</string>
-    <string name="hint_sneeze">Boop! Right on the nose.</string>
-    <string name="hint_slowblink">A slow blink. It trusts you.</string>
-    <string name="hint_dizzy">Its head is spinning. Easy with the phone!</string>
-    <string name="hint_walk">It is stretching its legs.</string>
-    <string name="hint_pet">Keep stroking: it purrs and your phone purrs too.</string>
-    <string name="hint_eat">Fish today. It eats for a few seconds.</string>
-    <string name="hint_play">Move a finger anywhere: the cat chases the red dot.</string>
-    <string name="hint_sleep">Napping. Tap WAKE or poke it.</string>
-    <string name="hint_surprise">Boop!</string>
 
     <string name="meet">Meet your new buddy</string>
     <string name="meet_sub">Give it a name. You can change it later.</string>
@@ -58,12 +44,6 @@
 
     <string name="say_sneeze">achoo!</string>
     <string name="say_yawn">*yawn*</string>
-    <string name="hint_nap">Napping. Poke it to wake it up.</string>
-    <string name="hint_groom">Washing a paw. Very busy.</string>
-    <string name="hint_pounce">A fly! It pounces.</string>
-    <string name="hint_talk">It has a lot to say.</string>
-    <string name="hint_yawn">A big yawn. Sleepy cat.</string>
-    <string name="hint_ask">Begging for cuddles. Stroke it!</string>
     <string name="maker_new">HERE IT IS</string>
     <string name="maker_yours">YOUR CAT</string>
     <string name="roll">Roll</string>

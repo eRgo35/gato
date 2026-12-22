@@ -1,2 +1,4 @@
+Czystszy ekran główny: sam kot, bez napisów pod nim.
+Dobre słowo wita Cię po otwarciu aplikacji i gdy kot rusza na spacer.
 Domyślnie cisza: dźwięk mruczenia jest teraz wyłączony, dopóki nie włączysz go w Ustawieniach.
 Jest też dużo cichszy, a jego głośność zmienisz przyciskami telefonu.

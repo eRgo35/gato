@@ -73,13 +73,14 @@ class Phone:
         for app in (APP, CLOCK):
             self.sh(f"cmd locale set-app-locales {app} --locales {self.lang}")
         self.open()
+        middle = self.bounds(self.text["poke"].replace("%1$s", "Miso"))
         self.bar = int(re.search(r"type=statusBars frame=\[0,0\]\[\d+,(\d+)\]", self.sh("dumpsys window")).group(1))
         poke = self.text["poke"].replace("%1$s", "Miso")
         self.shot("01-home")
+        l, t, r, b = middle
 
-        # Holding its side: it kneads and purrs. Reopened, so that it stands in the middle.
+        # Holding its side: it kneads and purrs. Reopened, so that it still stands in the middle.
         self.open()
-        l, t, r, b = self.bounds(poke)
         x, y = l + (r - l) * 9 // 32, t + (b - t) * 23 // 28
         hold = subprocess.Popen(["adb", "-s", self.serial, "shell", f"input swipe {x} {y} {x} {y} 5000"])
         time.sleep(1.3)

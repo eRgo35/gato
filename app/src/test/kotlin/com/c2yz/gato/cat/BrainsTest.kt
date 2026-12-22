@@ -2,6 +2,7 @@ package com.c2yz.gato.cat
 
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -205,10 +206,14 @@ class BrainsTest {
         assertEquals(0, s.up)
     }
 
-    @Test fun encouragesNowAndThenButNotWhileBusy() {
-        val said = (0 until 960).mapNotNull { cheerAt(it, 40, 320, Pose.IDLE) }
-        assertEquals(listOf(0, 1, 2), said.distinct())
+    @Test fun encouragesNowAndThenAndWaitsWhileBusy() {
+        var c = Cheer(due = 8, n = 0)
+        val said = (0 until 960).mapNotNull { c = c.step(it, 320, true); c.line(it, true) }
+        assertEquals(listOf(1, 2, 3), said.distinct())
         assertEquals(3 * CHEER_TICKS, said.size)
-        assertTrue((0 until 960).all { cheerAt(it, 40, 320, Pose.SLEEP) == null })
+        c = Cheer(due = 8, n = 0)
+        for (t in 0 until 500) { c = c.step(t, 320, false); assertNull(c.line(t, false)) }
+        assertTrue(Home().charger(true).free && !Home().toggleNight().free && !Home().press(Act.FEED).free && !Home().tap(true).free)
+        assertEquals(1, c.step(500, 320, true).line(500, true))
     }
 }

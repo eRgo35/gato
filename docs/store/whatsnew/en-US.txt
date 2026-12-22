@@ -1,2 +1,4 @@
+A cleaner home screen: just your cat, no text under it.
+Kind words now greet you when you open the app and when the cat goes roaming.
 Quiet by default: the purring sound is now off until you turn it on in Settings.
 It is much softer too, and the volume keys set how loud it is.

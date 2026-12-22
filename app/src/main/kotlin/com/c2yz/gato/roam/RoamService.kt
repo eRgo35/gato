@@ -2,7 +2,8 @@ package com.c2yz.gato.roam
 
 import com.c2yz.gato.ui.cheerLine
 import com.c2yz.gato.ui.SpeechBubble
-import com.c2yz.gato.cat.cheerAt
+import com.c2yz.gato.cat.Cheer
+import com.c2yz.gato.cat.OWN
 import android.content.IntentFilter
 import android.content.Context
 import android.content.BroadcastReceiver
@@ -248,9 +249,7 @@ class RoamService : Service() {
     private var walking = false
     private var bubble: ComposeView? = null
     private var bubbleRight = false
-    /** The number of the line last said or tapped away: each is said once. */
-    private var said = -1
-    private val firstCheer = Random.nextInt(1000)
+    private var cheer = Cheer(CHEER_FIRST, Random.nextInt(1000))
 
     /**
      * Something changed that decides whether the cat is out: Gato itself, the screen or the notification.
@@ -260,6 +259,7 @@ class RoamService : Service() {
         val visible = appVisible
         // Coming back out after the app: pick up a new name, coat, size or purr setting.
         if (wasVisible && !visible) {
+            cheer = Cheer(roam.tick + CHEER_FIRST, Random.nextInt(1000))
             val now = Prefs.load(this)
             if (now != settings) {
                 settings = now
@@ -296,18 +296,17 @@ class RoamService : Service() {
         }
     }
 
-    /** Every half an hour it says something encouraging for a few seconds; a tap sends the bubble away. */
+    /** As it comes out, and every five minutes, it says something encouraging for a few seconds; a tap sends the bubble away. */
     private fun cheer() {
-        val n = if (settings.cheer) cheerAt(roam.tick, CHEER_FIRST, CHEER_EVERY, roam.pose) else null
-        if (n == null) return hush()
-        if (bubble == null && n != said) {
-            said = n
-            val line = cheerLine(this, firstCheer + n)
+        if (settings.cheer) cheer = cheer.step(roam.tick, CHEER_EVERY, roam.pose in OWN)
+        val n = cheer.line(roam.tick, roam.pose in OWN) ?: return hush()
+        if (bubble == null) {
+            val line = cheerLine(this, n)
             bubbleRight = roam.x + catW / 2 > widthDp() / 2
             bubble = ComposeView(this).apply {
                 owner.attach(this)
                 setContent { SpeechBubble(line, tailRight = bubbleRight) }
-                setOnClickListener { hush() }
+                setOnClickListener { cheer = cheer.copy(until = 0); hush() }
                 addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> handler.post(::placeBubble) }
                 wm.addView(this, overlayParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT).at(this))
             }
@@ -553,9 +552,9 @@ class RoamService : Service() {
             set(v) { field = v; onAppVisible?.invoke() }
         private var onAppVisible: (() -> Unit)? = null
         private const val CHANNEL = "roam"
-        /** Five minutes, then half an hour, in ticks. */
-        private const val CHEER_FIRST = 2400
-        private const val CHEER_EVERY = 14400
+        /** Three seconds, then five minutes, in ticks. */
+        private const val CHEER_FIRST = 24
+        private const val CHEER_EVERY = 2400
         private const val TARGET_W = 180
         private const val TARGET_H = 180
         /** How far up from the bottom the middle of the × sits, and how near it must come to snap. */

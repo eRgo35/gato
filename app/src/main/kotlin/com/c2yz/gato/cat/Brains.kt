@@ -48,6 +48,9 @@ data class Nature(val energy: Int = 50, val play: Int = 50, val chat: Int = 50, 
     }
 }
 
+/** The poses it takes by itself. */
+val OWN = setOf(Pose.IDLE, Pose.WALK, Pose.YAWN, Pose.GROOM, Pose.POUNCE, Pose.TALK, Pose.ASK, Pose.SLEEP)
+
 /** The poses in which it purrs. */
 val PURRING = setOf(Pose.PET, Pose.BUMP, Pose.KNEAD)
 
@@ -55,12 +58,16 @@ const val SNEEZE_TICKS = 18
 const val DIZZY_TICKS = 28
 
 /**
- * Which encouraging line it says at [tick], counting up, or null for none: from tick [first], once every
- * [every] ticks, for [CHEER_TICKS], and only while it sits or walks.
+ * When it says something encouraging: from tick [due] on, as soon as it is free, for [CHEER_TICKS]. Free is
+ * minding its own business, a nap on the charger included: not being touched, fed or played with.
+ * [n] counts the lines.
  */
-fun cheerAt(tick: Int, first: Int, every: Int, pose: Pose): Int? {
-    val t = tick - first
-    return if (t >= 0 && t % every < CHEER_TICKS && (pose == Pose.IDLE || pose == Pose.WALK)) t / every else null
+data class Cheer(val due: Int, val n: Int, val until: Int = 0) {
+    fun step(tick: Int, every: Int, free: Boolean) =
+        if (tick >= due && free) Cheer(tick + every, n + 1, tick + CHEER_TICKS) else this
+
+    /** The number of the line to show now, or null for none. */
+    fun line(tick: Int, free: Boolean): Int? = if (tick < until && free) n else null
 }
 
 const val CHEER_TICKS = 48
@@ -94,6 +101,7 @@ data class Home(
 ) {
     val poking get() = tick < pokeUntil
     val walking get() = target != null
+    val free get() = pose in OWN && !night
 
     val pose: Pose
         get() = when {

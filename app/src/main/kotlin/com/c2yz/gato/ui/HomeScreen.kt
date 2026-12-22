@@ -2,7 +2,7 @@ package com.c2yz.gato.ui
 
 import java.time.LocalTime
 import android.content.Context
-import com.c2yz.gato.cat.cheerAt
+import com.c2yz.gato.cat.Cheer
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.geometry.Size
@@ -27,8 +27,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +37,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,11 +59,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -77,7 +72,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -103,6 +97,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
     var home by remember { mutableStateOf(start) }
     // How far up from its usual place there is room to walk, in dp; the stage knows once it is laid out.
     var room by remember { mutableIntStateOf(0) }
+    var cheer by remember { mutableStateOf(Cheer(0, 0)) }
     val still = reducedMotion()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
@@ -120,15 +115,17 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
         // How far it walks from the centre: its tail (2 cells in from the sprite's edge) stays on screen.
         val reach = ((maxWidth - catW) / 2 + px * 2).value.toInt().coerceAtLeast(0) / 10 * 10
 
-        LaunchedEffect(lifecycle, reach, still, settings.nature, settings.genes.move) {
+        LaunchedEffect(lifecycle, reach, still, settings.nature, settings.genes.move, settings.cheer) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 val random = Random.Default
                 // It feels the phone only while it is on screen.
                 val senses = Senses(context, onShake = { home = home.shake() }, onCharger = { home = home.charger(it) })
                 senses.start()
+                cheer = Cheer(home.tick + CHEER_FIRST, random.nextInt(1000))
                 try { while (true) {
                     delay(TICK_MS)
                     home = home.step(random, reach, room, wander = !still, nature = settings.nature, signature = settings.genes.move)
+                    if (settings.cheer) cheer = cheer.step(home.tick, CHEER_EVERY, home.free)
                 } } finally { senses.stop() }
             }
         }
@@ -157,7 +154,7 @@ fun HomeScreen(settings: Settings, onSettings: () -> Unit, start: Home = Home())
             }
 
             CatStage(
-                home = home, night = night, settings = settings, name = name, px = px, catW = catW, catH = catH,
+                home = home, cheer = cheer.line(home.tick, home.free), night = night, settings = settings, name = name, px = px, catW = catW, catH = catH,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 onTap = { home = home.tap(it, settings.nature.petTicks) },
                 onBoop = { home = home.boop() },
@@ -223,10 +220,10 @@ private fun ActionButton(icon: ImageVector, label: String, labelStyle: TextStyle
     }
 }
 
-/** The middle of the screen: the cat, its speech bubble, the hint and, in PLAY, the red dot. */
+/** The middle of the screen: the cat, its speech bubble and, in PLAY, the red dot. */
 @Composable
 private fun CatStage(
-    home: Home, night: Float, settings: Settings, name: String,
+    home: Home, cheer: Int?, night: Float, settings: Settings, name: String,
     px: Dp, catW: Dp, catH: Dp,
     modifier: Modifier, onTap: (Boolean) -> Unit, onBoop: () -> Unit, onHold: (Boolean) -> Unit, onRelease: () -> Unit,
     onStroke: () -> Unit, onDot: (Int, Int) -> Unit, onRoom: (Int) -> Unit,
@@ -273,9 +270,7 @@ private fun CatStage(
 
         // Walking it says nothing; asleep the sprite draws its own Zs. Drawn over the cat.
         // The bubble pops out from its tail, and pops again when it says something new.
-        val firstCheer = remember { Random.nextInt(1000) }
-        val cheer = if (settings.cheer) cheerAt(home.tick, CHEER_FIRST, CHEER_EVERY, pose) else null
-        val say = if (cheer != null) cheerLine(LocalContext.current, firstCheer + cheer) else sayFor(pose)?.let { stringResource(it) }
+        val say = if (cheer != null) cheerLine(LocalContext.current, cheer) else sayFor(pose)?.let { stringResource(it) }
         AnimatedContent(
             say,
             transitionSpec = {
@@ -296,23 +291,6 @@ private fun CatStage(
             ),
             label = "bubble",
         ) { text -> if (text != null) SpeechBubble(text) }
-
-        // A new hint bounces up in as the old one drops away.
-        AnimatedContent(
-            if (pose == Pose.IDLE) IDLE_HINTS[home.tick / 200 % IDLE_HINTS.size] else hintFor(pose, home.night),
-            transitionSpec = {
-                (slideInVertically(pop()) { it / 2 } + fadeIn(tween(150))) togetherWith
-                    (slideOutVertically(tween(120)) { -it / 3 } + fadeOut(tween(120)))
-            },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp).offset(y = floor + catH + 14.dp),
-            label = "hint",
-        ) { res ->
-            Text(
-                stringResource(res),
-                style = Type.body.copy(color = lerp(Ink.ink, Ink.nightText, ((night - 0.4f) * 5f).coerceIn(0f, 1f)), textAlign = TextAlign.Center),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
 
         if (home.act == Act.PLAY) {
             // The dot starts in front of its nose; the cat chases it wherever it is dragged.
@@ -387,31 +365,9 @@ private fun sayFor(p: Pose) = when (p) {
     Pose.WALK, Pose.GROOM, Pose.TALK, Pose.ASK, Pose.SLOWBLINK, Pose.DIZZY, Pose.FLY, Pose.LAND -> null
 }
 
-/** With nothing going on, the hints take turns telling what the cat likes. */
-private val IDLE_HINTS = listOf(R.string.hint_idle, R.string.hint_idle_boop, R.string.hint_idle_hold, R.string.hint_idle_face)
-
-private fun hintFor(p: Pose, night: Boolean) = when (p) {
-    Pose.WALK -> R.string.hint_walk
-    Pose.PET, Pose.BUMP -> R.string.hint_pet
-    Pose.KNEAD -> R.string.hint_knead
-    Pose.SNEEZE -> R.string.hint_sneeze
-    Pose.SLOWBLINK -> R.string.hint_slowblink
-    Pose.DIZZY -> R.string.hint_dizzy
-    Pose.EAT -> R.string.hint_eat
-    Pose.PLAY -> R.string.hint_play
-    Pose.SLEEP -> if (night) R.string.hint_sleep else R.string.hint_nap
-    Pose.SURPRISE -> R.string.hint_surprise
-    Pose.GROOM -> R.string.hint_groom
-    Pose.POUNCE -> R.string.hint_pounce
-    Pose.TALK -> R.string.hint_talk
-    Pose.YAWN -> R.string.hint_yawn
-    Pose.ASK -> R.string.hint_ask
-    else -> R.string.hint_idle
-}
-
-/** In the app it says something encouraging 5 s after it opens, then every 5 minutes. In ticks. */
-private const val CHEER_FIRST = 40
-private const val CHEER_EVERY = 2400
+/** In the app it says something encouraging a second after it opens, then every 2 minutes. In ticks. */
+private const val CHEER_FIRST = 8
+private const val CHEER_EVERY = 960
 
 /** The [n]th encouraging line for this time of the day. */
 fun cheerLine(ctx: Context, n: Int, hour: Int = LocalTime.now().hour): String {

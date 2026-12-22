@@ -100,7 +100,7 @@ class RoamServiceTest {
         RoamService.appVisible = false
         val controller = Robolectric.buildService(RoamService::class.java).create().startCommand(0, 1)
         val looper = shadowOf(Looper.getMainLooper())
-        looper.idleFor(Duration.ofSeconds(302)) // past its first kind word
+        looper.idleFor(Duration.ofSeconds(5)) // past its first kind word
         controller.get().onStartCommand(Intent(RoamService.ACTION_HIDE), 0, 2)
         looper.idleFor(Duration.ofSeconds(5))
         assertEquals(Duration.ZERO, looper.nextScheduledTaskTime)

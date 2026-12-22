@@ -18,20 +18,6 @@
     <string name="say_sleep">zzz…</string>
     <string name="say_surprise">!?</string>
 
-    <string name="hint_idle">Głaszcz go albo stuknij, a trąci cię głową.</string>
-    <string name="hint_idle_boop">Stuknij dwa razy: pstryk w nos!</string>
-    <string name="hint_idle_hold">Przytrzymaj palec na jego boku, a zacznie ugniatać.</string>
-    <string name="hint_idle_face">Przytrzymaj palec na pyszczku, a odmruga.</string>
-    <string name="hint_knead">Ugniata łapkami i mruczy.</string>
-    <string name="hint_sneeze">Pstryk! Prosto w nos.</string>
-    <string name="hint_slowblink">Mruga powoli. Ufa ci.</string>
-    <string name="hint_dizzy">Kręci mu się w głowie. Ostrożnie z telefonem!</string>
-    <string name="hint_walk">Rozprostowuje łapki.</string>
-    <string name="hint_pet">Głaszcz dalej: mruczy razem z telefonem.</string>
-    <string name="hint_eat">Dziś rybka. Je przez kilka sekund.</string>
-    <string name="hint_play">Przesuwaj palcem gdziekolwiek: kot goni czerwoną kropkę.</string>
-    <string name="hint_sleep">Drzemie. Stuknij POBUDKA albo go szturchnij.</string>
-    <string name="hint_surprise">Bup!</string>
 
     <string name="meet">Poznaj nowego przyjaciela</string>
     <string name="meet_sub">Nadaj mu imię. Możesz je później zmienić.</string>
@@ -56,12 +42,6 @@
 
     <string name="say_sneeze">apsik!</string>
     <string name="say_yawn">*ziew*</string>
-    <string name="hint_nap">Drzemie. Szturchnij go, żeby wstał.</string>
-    <string name="hint_groom">Myje łapkę. Bardzo zajęty.</string>
-    <string name="hint_pounce">Mucha! Rzuca się na nią.</string>
-    <string name="hint_talk">Ma dużo do powiedzenia.</string>
-    <string name="hint_yawn">Wielkie ziewnięcie. Śpioch.</string>
-    <string name="hint_ask">Prosi o głaskanie. Pogłaszcz go!</string>
     <string name="maker_new">OTO ON</string>
     <string name="maker_yours">TWÓJ KOT</string>
     <string name="roll">Losuj</string>
